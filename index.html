@@ -1312,18 +1312,18 @@ const UPWARN=1.5;               /* warn when a product is enlarged more than thi
 
 let nextJob=1,nextPool=1;
 const store={logo:{items},
-  bundles:{items:[],pool:[],jobs:[],n:2,layout:"auto",lang:"ar"},
+  bundles:{items:[],pool:[],jobs:[],n:2,layout:"auto",lang:"ar",frame:"both"},
   gifts:{items:[],pool:[],jobs:[],p:1,g:1,lang:"both"},
   refurb:{items:[],pool:[],jobs:[]}};
 let mode="logo";
 const MODES={
-  bundles:{nav:"Bundles",title:"Bundles",hint:"Choose the number of items, add your images, then assign one to each frame (drag a frame onto another to swap). Auto layout keeps products as large as possible. The “Savings offers” label is added for you."},
+  bundles:{nav:"Bundles",title:"Bundles",hint:"Choose the number of items (or Full Set for one picture of a whole set, with or without a frame), add your images, then assign one to each frame (drag a frame onto another to swap). Auto layout keeps products as large as possible. The “Savings offers” label is added for you."},
   gifts:{nav:"Gifts",title:"Gifts",hint:"Use 1–3 main products (2–3 sit in frames with a +) and one free gift in the strip below. The strip comes in Arabic (هدية مجانية), English (Free Gift) or both."},
   refurb:{nav:"Refurbished",title:"Refurbished",hint:"Add the main product. The Refurbished / تم تجديده label is placed at the bottom centre."}
 };
 const HERO={
   logo:null,
-  bundles:["Build Savings-offer bundle images in seconds.","Place 2–4 products in ready-made frames with the Savings offers label. Download or get links. All processing happens on your device.",["Add images","Assign to frames","Proceed"]],
+  bundles:["Build Savings-offer bundle images in seconds.","Place 2–4 products, or one full set, with the Savings offers label. Download or get links. All processing happens on your device.",["Add images","Assign to frames","Proceed"]],
   gifts:["Build Free-gift images in seconds.","Combine a main product with a free-gift strip in Arabic and/or English. Download or get links. All processing happens on your device.",["Add images","Pick Main and Gift","Proceed"]],
   refurb:["Add the Refurbished label to every product.","Add the Refurbished label to every product. Download or get links. All processing happens on your device.",["Add images","Check the preview","Proceed"]]
 };
@@ -1392,6 +1392,9 @@ function bundleGeom(n,layout){
 /* padding between the frame stroke and the product; never less than what the rounded corners need */
 function framePad(f,cfg){return Math.max(cfg.pad*Math.max(0.6,Math.min(1,f.w/331)),0.293*f.R-GEO.bundle.SW+1.5);}
 function frameBox(f,cfg){const ins=GEO.bundle.SW+framePad(f,cfg);return{x:f.x+ins,y:f.y+ins,w:f.w-2*ins,h:f.h-2*ins};}
+/* "Full Set" (n=1): one picture of the whole set, framed or open */
+const SET_OPEN={x:31,y:20,w:738,h:565};
+const framesOf=m=>{const b=store.bundles;if(m!=="bundles"||b.n!==1)return[true];return b.frame==="both"?[true,false]:[b.frame!=="off"];};
 /* "Auto" picks the layout that gives the products the most room */
 function resolveLayout(job,cfg){
   const st=store.bundles,n=st.n;if(n===2)return"row";
@@ -1412,8 +1415,9 @@ function giftFrames(G,p){
   return{frames:fr,plus:pl};
 }
 const giftGeo=()=>store.gifts.g===2?GEO.g2:GEO.g1;
-function slotRects(m,job){
+function slotRects(m,job,framed){
   const cfg=tplCfg();
+  if(m==="bundles"&&framed===false)return[SET_OPEN];
   if(m==="bundles"){const st=store.bundles;return bundleGeom(st.n,resolveLayout(job,cfg)).frames.map(f=>({x:f.x,y:f.y,w:f.w,h:f.h}));}
   if(m==="gifts"){
     const st=store.gifts,G=giftGeo(),t=groupTx(G.cx,G.cy,cfg);
@@ -1423,7 +1427,7 @@ function slotRects(m,job){
   return[GEO.refurb.main];
 }
 /* ---------- compose one image ---------- */
-function composeTpl(m,job,lang,size,cfg){
+function composeTpl(m,job,lang,size,cfg,framed){
   const k=size/800,c=document.createElement("canvas");c.width=c.height=size;
   const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,size,size);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
@@ -1431,10 +1435,11 @@ function composeTpl(m,job,lang,size,cfg){
   ctx.save();ctx.scale(k,k);
   if(m==="bundles"){
     const B=GEO.bundle,g=bundleGeom(ST.n,resolveLayout(job,cfg));
+    const open=ST.n===1&&framed===false;
     g.frames.forEach((f,i)=>{
-      shape(ctx,{x:f.x,y:f.y,w:f.w,h:f.h,R:f.R,sw:B.SW});
+      if(!open)shape(ctx,{x:f.x,y:f.y,w:f.w,h:f.h,R:f.R,sw:B.SW});
       const p=P(i);if(!p)return;
-      drawProduct(ctx,k,p,frameBox(f,cfg),info,cfg,1);
+      drawProduct(ctx,k,p,open?SET_OPEN:frameBox(f,cfg),info,cfg,1);
     });
     g.plus.forEach(p=>plusSign(ctx,p.x,p.y,p.L));
     const L=GEO.lbl,t=groupTx(L.cx,L.cy,cfg);ctx.save();ctx.translate(t.tx,t.ty);ctx.scale(t.sc,t.sc);
@@ -1469,7 +1474,7 @@ function composeTpl(m,job,lang,size,cfg){
 
 /* ---------- state helpers ---------- */
 const slotCount=m=>{m=m||mode;const st=store[m];return m==="bundles"?st.n:m==="gifts"?st.p+st.g:1;};
-const slotNames=m=>{m=m||mode;const st=store[m];if(m==="bundles")return Array.from({length:st.n},(_,i)=>"Item "+(i+1));if(m==="gifts")return(st.p===1?["Main"]:Array.from({length:st.p},(_,i)=>"Main "+(i+1))).concat(st.g===1?["Gift"]:["Gift 1","Gift 2"]);return["Main"];};
+const slotNames=m=>{m=m||mode;const st=store[m];if(m==="bundles")return st.n===1?["Set"]:Array.from({length:st.n},(_,i)=>"Item "+(i+1));if(m==="gifts")return(st.p===1?["Main"]:Array.from({length:st.p},(_,i)=>"Main "+(i+1))).concat(st.g===1?["Gift"]:["Gift 1","Gift 2"]);return["Main"];};
 const langsOf=m=>{if(m==="refurb")return[null];const l=store[m].lang;return l==="both"?["ar","en"]:[l];};
 const poolBy=(st,id)=>st.pool.find(p=>p.id===id);
 function newJob(m){const j={id:"j"+(nextJob++),name:"",slots:[],qty:[]};store[m].jobs.push(j);fitJob(j,m);return j;}
@@ -1516,7 +1521,8 @@ function renderOpts(){
   const st=store[mode];let h="";
   const chip=(o,v,l,on)=>`<button type="button" class="chip${on?" on":""}" data-opt="${o}" data-val="${v}">${l}</button>`;
   if(mode==="bundles"){
-    h+=`<span class="lbl">Items</span>`+[2,3,4].map(n=>chip("n",n,n+" Items",st.n===n)).join("");
+    h+=`<span class="lbl">Items</span>`+[2,3,4].map(n=>chip("n",n,n+" Items",st.n===n)).join("")+chip("n",1,"Full Set",st.n===1);
+    if(st.n===1)h+=`<span class="sep"></span><span class="lbl">Frame</span>`+chip("frame","on","With frame",st.frame==="on")+chip("frame","off","Without frame",st.frame==="off")+chip("frame","both","Both (2 files)",st.frame==="both");
     if(st.n>=3){const sp=st.n===3?["one2","1 + 2"]:["grid","2 × 2 grid"];h+=`<span class="sep"></span><span class="lbl">Layout</span>`+chip("layout","auto","Auto (biggest products)",st.layout==="auto")+chip("layout","row","In a row",st.layout==="row")+chip("layout",sp[0],sp[1],st.layout===sp[0]);}
   }
   if(mode==="gifts")h+=`<span class="lbl">Products</span>`+[1,2,3].map(n=>chip("p",n,n+(n===1?" Product":" Products"),st.p===n)).join("")+`<span class="sep"></span><span class="lbl">Gifts</span>`+chip("g",1,"1 Gift",st.g===1)+chip("g",2,"2 Gifts",st.g===2);
@@ -1534,11 +1540,11 @@ function renderJobs(){
   const st=store[mode],names=slotNames(),isG=mode==="gifts",np=st.p||1;
   const opts=sel=>'<option value="">— choose image —</option>'+st.pool.map((p,i)=>`<option value="${p.id}"${p.id===sel?" selected":""}>${i+1} · ${esc(p.file.name)}</option>`).join("");
   $("#jobs").innerHTML=st.jobs.map((j,ji)=>{
-    const rects=slotRects(mode,j),ov=rects.map((r,i)=>`<div class="slot${j.slots[i]?" f":""}" draggable="${j.slots[i]?"true":"false"}" data-job="${j.id}" data-slot="${i}" title="${esc(names[i])}" style="left:${r.x/8}%;top:${r.y/8}%;width:${r.w/8}%;height:${r.h/8}%"><span>${j.slots[i]?"":esc(names[i])+" +"}</span></div>`).join("");
+    const pvs=framesOf(mode).map(fr=>`<div class="pv"><canvas width="400" height="400" data-pv="${j.id}" data-fr="${fr?1:0}"></canvas>${slotRects(mode,j,fr).map((r,i)=>`<div class="slot${j.slots[i]?" f":""}" draggable="${j.slots[i]?"true":"false"}" data-job="${j.id}" data-slot="${i}" title="${esc(names[i])}" style="left:${r.x/8}%;top:${r.y/8}%;width:${r.w/8}%;height:${r.h/8}%"><span>${j.slots[i]?"":esc(names[i])+" +"}</span></div>`).join("")}</div>`).join("");
     const rows=names.map((nm,i)=>`<label class="srow"><b>${nm}</b><select data-job="${j.id}" data-slot="${i}">${opts(j.slots[i])}</select>${isG&&i>=np?`<select class="qty" data-job="${j.id}" data-qty="${i}" title="How many copies of this gift"><option value="1"${j.qty[i]!==2?" selected":""}>×1</option><option value="2"${j.qty[i]===2?" selected":""}>×2</option></select>`:""}</label>`).join("");
     const main=poolBy(st,j.slots[0]);
     return `<div class="job" data-jobcard="${j.id}"><div class="job-h"><span class="tag">Set ${ji+1}</span><input class="jname" data-jname="${j.id}" dir="ltr" value="${esc(j.name)}" placeholder="file name (auto: ${esc(main?baseOf(main.file.name):"main image name")})"><span class="jq" data-jq="${j.id}"></span><button type="button" class="lgx" data-deljob="${j.id}" title="Remove this set">×</button></div>
-      <div class="job-b"><div class="pv"><canvas width="400" height="400" data-pv="${j.id}"></canvas>${ov}</div><div class="slotlist">${rows}</div></div></div>`;
+      <div class="job-b">${pvs}<div class="slotlist">${rows}</div></div></div>`;
   }).join("");
   redrawPreviews();
 }
@@ -1546,10 +1552,11 @@ function renderBuilder(){renderOpts();renderPool();renderJobs();updateButtons();
 function redrawPreviews(){
   if(mode==="logo"||!AS.ic_gift)return;
   const st=store[mode],cfg=tplCfg(),lang=langsOf(mode)[0],fin=tplSize();
+  const worst={};
   for(const cv of document.querySelectorAll("#jobs canvas[data-pv]")){
     const j=st.jobs.find(x=>x.id===cv.dataset.pv);if(!j)continue;
-    const r=composeTpl(mode,j,lang,400,cfg),g=cv.getContext("2d");g.clearRect(0,0,400,400);g.drawImage(r.c,0,0);
-    const q=document.querySelector(`[data-jq="${j.id}"]`),up=(r.info.up||0)*fin/400;
+    const r=composeTpl(mode,j,lang,400,cfg,cv.dataset.fr!=="0"),g=cv.getContext("2d");g.clearRect(0,0,400,400);g.drawImage(r.c,0,0);
+    const q=document.querySelector(`[data-jq="${j.id}"]`),up=worst[j.id]=Math.max(worst[j.id]||0,(r.info.up||0)*fin/400);
     const lt=(mode==="bundles"&&store.bundles.n>=3&&store.bundles.layout==="auto")?`<span class="tag" title="Auto picked the layout that gives your products the most room">auto: ${{row:"row",grid:"2×2 grid",one2:"1 + 2"}[resolveLayout(j,cfg)]}</span> `:"";
     if(q)q.innerHTML=lt+(up>UPWARN?`<span class="chk bad" title="The product is enlarged ×${up.toFixed(1)} to fill its slot at ${fin}px, so it may look soft. Use a bigger source image.">⚠ low resolution ×${up.toFixed(1)}</span>`:"");
   }
@@ -1622,19 +1629,20 @@ syncTplLabels();
 async function processTpl(it){
   it.status="working";it.up=null;render();
   try{
-    const size=tplSize(),r=composeTpl(mode,it.job,it.lang,size,tplCfg());
+    const size=tplSize(),r=composeTpl(mode,it.job,it.lang,size,tplCfg(),it.framed);
     const inExt=extOf(it.file.name),want=wantMime(it.file);
     const blob=await new Promise(res=>r.c.toBlob(res,want,(+S.q.value)/100));if(!blob)throw bad("enc");
     const outExt=EXT[blob.type]||"png",finalExt=(MIME[inExt]===blob.type)?inExt:outExt;
     const st=store[mode],main=poolBy(st,it.job.slots[0]);
     const lsuf=langsOf(mode).length>1&&it.lang?"_"+it.lang:"";
+    const fsuf=framesOf(mode).length>1?(it.framed===false?"_no-frame":"_frame"):"";
     const base=(it.job.name||"").trim()||baseOf(main?main.file.name:"image");
     if(it.outUrl)URL.revokeObjectURL(it.outUrl);
     const issues=[];
     for(const q of(r.info.list||[]))if(q.up>UPWARN)issues.push("Low resolution: "+q.name+" enlarged ×"+q.up.toFixed(1));
     for(const id of it.job.slots){const pq=poolBy(st,id);if(pq){const l=lqInfo(pq.q);if(l.length)issues.push("Low quality: "+pq.file.name+" ("+l.join(", ")+")");}}
     const anyWh=it.job.slots.some(id=>{const pq=poolBy(st,id);return pq&&pq.wh;});
-    it.out={blob,w:size,h:size,padded:false,cropped:true,whitened:anyWh,ok:issues.length===0,issues,ext:finalExt,name:base+lsuf+S.suffix.value+"."+finalExt};
+    it.out={blob,w:size,h:size,padded:false,cropped:true,whitened:anyWh,ok:issues.length===0,issues,ext:finalExt,name:base+lsuf+fsuf+S.suffix.value+"."+finalExt};
     it.outUrl=URL.createObjectURL(blob);it.status="done";it.err=null;it.saved=false;
   }catch(e){it.status="error";it.err=errMsg(e);}
   render();
@@ -1645,9 +1653,9 @@ async function goTpl(){
   await assetsReady;busy=true;updateButtons();
   for(const i of st.items)if(i.outUrl)URL.revokeObjectURL(i.outUrl);
   const out=[],nm=slotNames();
-  for(const j of ready)for(const lg of langsOf(mode)){
+  for(const j of ready)for(const lg of langsOf(mode))for(const fr of framesOf(mode)){
     const all=j.slots.map(id=>poolBy(st,id)),main=all[0];
-    out.push({id:nextId++,file:{name:main.file.name,size:all.reduce((a,p)=>a+p.file.size,0),type:main.file.type},origUrl:main.url,w:main.w,h:main.h,more:all.length-1,srcs:all.map((p,i)=>({url:p.url,name:p.file.name,label:nm[i]||""})),status:"waiting",job:j,lang:lg});
+    out.push({id:nextId++,file:{name:main.file.name,size:all.reduce((a,p)=>a+p.file.size,0),type:main.file.type},origUrl:main.url,w:main.w,h:main.h,more:all.length-1,srcs:all.map((p,i)=>({url:p.url,name:p.file.name,label:nm[i]||""})),status:"waiting",job:j,lang:lg,framed:fr});
   }
   items=st.items=out;render();
   const bar=$("#bar"),fill=bar.firstElementChild;bar.style.display="block";fill.style.width="0";let n=0;
@@ -1771,12 +1779,12 @@ const SETK="rayaStamperSettings";
 const SETIDS=["size","right","bottom","q","outFmt","suffix","smart","minsize","autopad","tojpg","square","maxsize","shadow","logocrop","csvExt","tSize","tScale","tDx","tDy","tPad","tCrop","whiten","bgTol","lqOn","lqMin"];
 const SET_DEFAULTS={};
 for(const id of SETIDS){const el=$("#"+id);SET_DEFAULTS[id]=el.type==="checkbox"?el.checked:el.value;}
-const TPL_DEF={bundles:{n:2,layout:"auto",lang:"ar"},gifts:{p:1,g:1,lang:"both"}};
+const TPL_DEF={bundles:{n:2,layout:"auto",lang:"ar",frame:"both"},gifts:{p:1,g:1,lang:"both"}};
 function saveSettings(){
   try{
     const f={};for(const id of SETIDS){const el=$("#"+id);f[id]=el.type==="checkbox"?el.checked:el.value;}
     const b=store.bundles,g=store.gifts;
-    localStorage.setItem(SETK,JSON.stringify({v:1,f,logo:curLogo,bundles:{n:b.n,layout:b.layout,lang:b.lang},gifts:{p:g.p,g:g.g,lang:g.lang}}));
+    localStorage.setItem(SETK,JSON.stringify({v:1,f,logo:curLogo,bundles:{n:b.n,layout:b.layout,lang:b.lang,frame:b.frame},gifts:{p:g.p,g:g.g,lang:g.lang}}));
   }catch(e){}
 }
 function applyFields(f){
@@ -1790,7 +1798,7 @@ function applyFields(f){
 }
 function applyTplOpts(o){
   const b=o.bundles||{},g=o.gifts||{},B=store.bundles,G=store.gifts;
-  if([2,3,4].includes(b.n))B.n=b.n; if(["ar","en","both"].includes(b.lang))B.lang=b.lang;
+  if([1,2,3,4].includes(b.n))B.n=b.n; if(["on","off","both"].includes(b.frame))B.frame=b.frame; if(["ar","en","both"].includes(b.lang))B.lang=b.lang;
   B.layout=(["auto"].concat(bundleLayouts(B.n))).includes(b.layout)?b.layout:"auto";
   if([1,2,3].includes(g.p))G.p=g.p; if([1,2].includes(g.g))G.g=g.g; if(["ar","en","both"].includes(g.lang))G.lang=g.lang;
   for(const j of B.jobs)fitJob(j,"bundles"); for(const j of G.jobs)fitJob(j,"gifts");
@@ -1942,7 +1950,7 @@ loadSettings();
   function snap(){
     const f={};for(const id of SETIDS){const el=$("#"+id);f[id]=el.type==="checkbox"?el.checked:el.value;}
     const b=store.bundles,g=store.gifts;
-    return{f,logo:curLogo,bundles:{n:b.n,layout:b.layout,lang:b.lang},gifts:{p:g.p,g:g.g,lang:g.lang}};
+    return{f,logo:curLogo,bundles:{n:b.n,layout:b.layout,lang:b.lang,frame:b.frame},gifts:{p:g.p,g:g.g,lang:g.lang}};
   }
   function desc(a,b){
     for(const id of Object.keys(b.f))if(String(a.f[id])!==String(b.f[id]))return NAMES[id]||id;
@@ -2026,7 +2034,7 @@ loadSettings();
       if(!tpl)m.file=reg(it.file);
       else{
         const pu=u=>{const p=st.pool.find(x=>x.url===u);return p?p.id:null;};
-        m.fn=it.file.name;m.fs=it.file.size;m.ft=it.file.type;m.job=it.job?it.job.id:null;m.lang=it.lang||null;
+        m.fn=it.file.name;m.fs=it.file.size;m.ft=it.file.type;m.job=it.job?it.job.id:null;m.lang=it.lang||null;m.framed=it.framed!==false;
         m.p0=pu(it.origUrl);m.srcs=(it.srcs||[]).map(s=>({pid:pu(s.url),name:s.name,label:s.label}));
       }
       return m;
@@ -2127,7 +2135,7 @@ loadSettings();
           if(!p0||!job||!blob(im.out&&im.out.blob))continue;
           const it={id:im.id,file:{name:im.fn,size:im.fs,type:im.ft},origUrl:p0.url,w:p0.w,h:p0.h,
             srcs:(im.srcs||[]).map(s=>{const p=st.pool.find(x=>x.id===s.pid);return{url:p?p.url:p0.url,name:s.name,label:s.label};}),
-            status:"waiting",job,lang:im.lang};
+            status:"waiting",job,lang:im.lang,framed:im.framed!==false};
           finish(it,im);st.items.push(it);
         }
       }
