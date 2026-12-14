@@ -481,6 +481,32 @@
   html[data-theme=dark] .rc.g{background:#1c3410;color:#a6e06a;border-color:#2b4a17}
   html[data-theme=dark] .rc.w{background:#3a2810;color:#ffbe6b;border-color:#6a4a16}
   html[data-theme=dark] .rc.r{background:#3a1c22;color:#ff8d84;border-color:#5a2a30}
+
+  /* ===== Clean & Fit mode ===== */
+  .cleanset{display:none;margin-top:16px}
+  body[data-mode="clean"] .cleanset{display:grid}
+  body[data-mode="clean"] .only-tpl{display:none!important}
+  body[data-mode="clean"]{--brand:#0e7490;--brand2:#0b5d75;--soft:#e7f6fa;--mglow:14,116,144;--mdot:#cfe6ed}
+  body[data-mode="clean"]{background:radial-gradient(700px 420px at 92% 6%,rgba(var(--mglow),.08),transparent 70%),radial-gradient(560px 460px at -4% 58%,rgba(var(--mglow),.06),transparent 70%),radial-gradient(circle,var(--mdot) 1px,transparent 1.4px) 0 0/26px 26px,#fafafa;background-attachment:fixed}
+  body[data-mode="clean"] .hero{background:linear-gradient(120deg,#041f2a 0%,#0b5d75 45%,#0e7490 100%)}
+  body[data-mode="clean"] .hero p{color:rgba(255,255,255,.82)}
+  html[data-theme=dark] body[data-mode="clean"]{--brand:#38bdf8;--brand2:#22a7e0;--soft:#0f2f3c;--mglow:56,189,248;--mdot:#123644}
+  html[data-theme=dark] body[data-mode="clean"]{background:radial-gradient(700px 420px at 92% 6%,rgba(var(--mglow),.10),transparent 70%),radial-gradient(560px 460px at -4% 58%,rgba(var(--mglow),.07),transparent 70%),radial-gradient(circle,var(--mdot) 1px,transparent 1.4px) 0 0/26px 26px,#0c1020;background-attachment:fixed}
+  .dd[data-dd=clean] .ddb{--ic:var(--ic-wand)}
+  .dd[data-dd=clean] .ddb::before{content:"";flex:none;width:15px;height:15px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+  .rmbox{display:flex;flex-direction:column;gap:10px}
+  .rmhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .rmlinks button{border:0;background:none;color:var(--brand);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:2px 6px}
+  .rmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+  .rmsub{font-size:12.5px;font-weight:600;color:var(--mute,#667);margin-top:2px}
+  .cleanset .rmopt{display:flex;flex-direction:row;align-items:center;gap:10px;margin:0}
+  .cleanset .rmopt input[type=checkbox]{flex:none;width:auto;margin:0}
+  .rmopt span{display:flex;flex-direction:column;line-height:1.25}
+  .rmopt small{font-size:11.5px;font-weight:400;opacity:.75}
+  .rmany{align-self:flex-start}
+  input.rn{width:100%;min-width:130px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:12.5px;background:#fff;color:var(--ink);direction:ltr}
+  input.rn:focus{outline:2px solid color-mix(in srgb,var(--brand) 40%,#fff);border-color:var(--brand)}
+  html[data-theme=dark] input.rn{background:var(--fld);color:var(--ink);border-color:var(--line)}
 </style>
 </head>
 <body>
@@ -490,6 +516,7 @@
       <div class="ddm"><a href="#tool" data-go="logo:tool">Tool</a><a href="#how" data-go="logo:how">How it works</a><a href="#settings" data-go="logo:settings">Settings</a><a href="#links" data-go="logo:links">Get links</a></div></div>
     <div class="dd" data-dd="tpl"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Templates <i class="car">▾</i></button>
       <div class="ddm"><a href="#bundles" data-go="bundles">Bundles</a><a href="#gifts" data-go="gifts">Gifts</a><a href="#refurbished" data-go="refurb">Refurbished</a><a href="#renewed" data-go="renewed">Renewed</a></div></div>
+    <div class="dd" data-dd="clean"><button type="button" class="ddb" id="cleanNav" title="Remove labels / logos and make the product fill the frame">Clean &amp; Fit</button></div>
   </nav>
   <a class="cta" href="#tool">Start stamping</a>
   <div class="dd kbdd" data-dd="keys"><button type="button" class="ddb kbbtn" aria-haspopup="true" aria-expanded="false" title="Keyboard shortcuts (press ?)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg><span class="kbl">Shortcuts</span></button>
@@ -577,7 +604,30 @@
 <label style="display:flex;gap:8px;align-items:flex-start"><input id="autopad" type="checkbox" checked style="margin-top:4px">
           <span><b>Auto white strip:</b> if the logo area isn't white, adds a white strip at the bottom for the logo.</span></label>
       </div>
-      <div class="settings tabpanel" role="tabpanel" id="pnOut" aria-labelledby="tbOut" hidden>
+      <div class="settings cleanset" id="cleanSet">
+<div class="rmbox" style="grid-column:1/-1">
+  <div class="rmhead"><b>What to remove</b> <span class="rmlinks"><button type="button" id="cRmAll">Tick all</button><button type="button" id="cRmNone">Untick all</button></span></div>
+  <div class="rmgrid">
+    <label class="lgopt rmopt"><input type="checkbox" id="cRmInst" checked><span>Free installation<small dir="rtl">تركيب مجاني</small></span></label>
+    <label class="lgopt rmopt"><input type="checkbox" id="cRmRenew" checked><span>Renewed<small dir="rtl">مجدد</small></span></label>
+    <label class="lgopt rmopt"><input type="checkbox" id="cRmRefurb" checked><span>Refurbished<small dir="rtl">تم تجديده / معاد تجديده</small></span></label>
+    <label class="lgopt rmopt"><input type="checkbox" id="cRmGift" checked><span>Free gift (1 or 2 items)<small dir="rtl">هدية مجانية</small></span></label>
+    <label class="lgopt rmopt"><input type="checkbox" id="cRmSave" checked><span>Savings offers<small dir="rtl">عروض التوفير</small></span></label>
+  </div>
+  <div class="rmsub">Logos</div>
+  <div class="rmgrid" id="cRmLogos"></div>
+  <label class="lgopt rmopt rmany"><input type="checkbox" id="cAny"><span>Also remove other label boxes that are not in the list<small>Light-blue boxes with a dark outline. Products and frames are never touched</small></span></label>
+</div>
+<label>Output size (px, square)
+          <input id="cSize" type="text" dir="ltr" value="800" inputmode="numeric"></label>
+<label>Space around the product: <span class="val" id="vCMargin"></span>
+          <input id="cMargin" type="range" min="0" max="10" step="0.5" value="2"></label>
+<label>Background sensitivity: <span class="val" id="vCTol"></span>
+          <input id="cTol" type="range" min="4" max="40" step="1" value="10"></label>
+<p class="note" style="grid-column:1/-1;margin:0">Only what is ticked is removed, so the other products in the picture stay. The product (or the whole set) is then cropped, centred and enlarged to fill the square: wide products (AC) use the full width, tall ones (fridge) the full height. A free-gift strip is removed together with its gift items. Logos are found by their shape, even if they touch the product (the part of the product hidden under a logo is filled in from its surroundings). A label that touches the product can’t be separated. Raise the sensitivity if a shadow or a grey background is being treated as part of the product. <span style="opacity:.6">Clean &amp; Fit build 14-Dec-b</span></p>
+      </div>
+      
+<div class="settings tabpanel" role="tabpanel" id="pnOut" aria-labelledby="tbOut" hidden>
 <label>Format
           <select id="outFmt"><option value="auto">Auto (keep original)</option><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></label>
 <label>File name suffix
@@ -929,6 +979,8 @@ function buildReport(done,fl){
   }
   if(ws.length)g+=chip("b","▭ White space added to "+ws.length+" image"+(ws.length===1?"":"s"));
   if(wh.length)g+=chip("b","◌ Background turned white on "+wh.length);
+  const rmv=done.filter(i=>i.out.removed);
+  if(rmv.length)g+=chip("b","✂ Removed from "+rmv.length+" image"+(rmv.length===1?"":"s"));
   if(lq.length)g+=chip("w","⚠ "+lq.length+" low quality");
   const list=(t,arr,fn)=>arr.length?'<details><summary>'+t+'</summary><ul>'+arr.map(i=>"<li>"+fn(i)+"</li>").join("")+"</ul></details>":"";
   const nm=i=>"<b>"+esc(i.out.name)+"</b>";
@@ -937,6 +989,7 @@ function buildReport(done,fl){
     +list("Failed ("+fl.length+")",fl,i=>"<b>"+esc(i.file.name)+"</b> — "+esc(i.err||"Unknown error"))
     +list("White space added ("+ws.length+")",ws,nm)
     +list("Background turned white ("+wh.length+")",wh,nm)
+    +list("Removed ("+rmv.length+")",rmv,i=>nm(i)+" — "+(i.out.removedNames||[]).join(", "))
     +"</div>";
 }
 /* ---------- messages, toast, output format ---------- */
@@ -1049,11 +1102,11 @@ function render(){
   if(!items.length){tb.innerHTML='<tr><td colspan="11" class="empty">No images yet</td></tr>';}
   else tb.innerHTML=items.map(it=>{
     const o=it.out, inExt=extOf(it.file.name)||"?";
-    const st={waiting:'<span class="tag">Waiting</span>',working:'<span class="tag">Processing…</span>',done:'<span class="ok">✓ Done</span>'+(o&&o.padded?'<br><span class="tag">white space added</span>':'')+(o&&o.cropped?'<br><span class="tag">cropped + fitted</span>':'')+(o&&o.whitened?'<br><span class="tag">background → white</span>':'')+(o?chk(o):''),error:'<span class="err">Failed</span>'+(it.err?'<div class="errmsg">'+esc(it.err)+'</div>':'')}[it.status]+lqBadge(it);
+    const st={waiting:'<span class="tag">Waiting</span>',working:'<span class="tag">Processing…</span>',done:'<span class="ok">✓ Done</span>'+(o&&o.padded?'<br><span class="tag">white space added</span>':'')+(o&&o.cropped?'<br><span class="tag">cropped + fitted</span>':'')+(o&&o.whitened?'<br><span class="tag">background → white</span>':'')+(o&&o.removed?'<br><span class="tag">removed: '+esc((o.removedNames||[]).join(', '))+'</span>':(o&&o.clean?'<br><span class="tag">nothing to remove was found</span>':''))+(o&&o.shape?'<br><span class="tag">'+o.shape+' · fills '+({wide:'left & right',tall:'top & bottom',square:'all sides'}[o.shape])+'</span>':'')+(o?chk(o):''),error:'<span class="err">Failed</span>'+(it.err?'<div class="errmsg">'+esc(it.err)+'</div>':'')}[it.status]+lqBadge(it);
     return `<tr>
       <td>${o?`<input type="checkbox" data-sel="${it.id}"${it.sel?" checked":""} aria-label="Select this result">`:""}</td>
       <td><span class="thw"><img class="thumb" data-src="${it.status==="done"?it.outUrl:it.origUrl}" src="${it.status==="done"?it.outUrl:it.origUrl}" alt=""><button type="button" class="rmx" data-rm="${it.id}" title="Remove this image" aria-label="Remove">×</button>${lqMark(it)}</span></td>
-      <td class="name" title="${esc(it.file.name)}">${esc(it.file.name)}</td>
+      <td class="name" title="${esc(it.file.name)}">${mode==="clean"?renameCell(it):esc(it.file.name)}</td>
       <td class="ltr"><span class="tag">${inExt.toUpperCase()}</span>${o&&o.ext!==inExt?' → <span class="tag">'+o.ext.toUpperCase()+'</span>':''}</td>
       <td class="ltr">${fmtSize(it.file.size)}</td>
       <td class="ltr">${o?fmtSize(o.blob.size):"—"}</td>
@@ -1556,9 +1609,9 @@ function renderJobs(){
   }).join("");
   redrawPreviews();
 }
-function renderBuilder(){renderOpts();renderPool();renderJobs();updateButtons();}
+function renderBuilder(){if(mode==="clean"){updateButtons();return;}renderOpts();renderPool();renderJobs();updateButtons();}
 function redrawPreviews(){
-  if(mode==="logo"||!AS.ic_gift)return;
+  if(mode==="logo"||mode==="clean"||!AS.ic_gift)return;
   const st=store[mode],cfg=tplCfg(),lang=langsOf(mode)[0],fin=tplSize();
   const worst={};
   for(const cv of document.querySelectorAll("#jobs canvas[data-pv]")){
@@ -1673,11 +1726,11 @@ async function goTpl(){
   busy=false;updateButtons();finishToast();
 }
 const goLogo=$("#go").onclick;
-$("#go").onclick=()=>mode==="logo"?goLogo():goTpl();
+$("#go").onclick=()=>mode==="logo"?goLogo():mode==="clean"?goClean():goTpl();
 const clearLogo=$("#clear").onclick;
 $("#clear").onclick=()=>{
-  if(!confirmDelete(mode==="logo"?"Delete all images and results?":"Delete all uploaded images, sets and results?"))return;
-  if(mode==="logo")return clearLogo();
+  if(!confirmDelete(mode==="logo"||mode==="clean"?"Delete all images and results?":"Delete all uploaded images, sets and results?"))return;
+  if(mode==="logo"||mode==="clean")return clearLogo();
   const st=store[mode];for(const i of st.items)if(i.outUrl)URL.revokeObjectURL(i.outUrl);
   for(const p of st.pool){URL.revokeObjectURL(p.url);try{p.bmp.close();}catch(e){}}
   st.pool=[];st.jobs=[];st.items.length=0;items=st.items;newJob(mode);tplMsg("");renderBuilder();render();
@@ -1685,21 +1738,404 @@ $("#clear").onclick=()=>{
 
 /* ---------- hook into the existing page ---------- */
 const _addFiles=addFiles;
-addFiles=function(list){if(mode==="logo")return _addFiles(list);tplAdd([...list]);};
+addFiles=function(list){if(mode==="logo"||mode==="clean")return _addFiles(list);tplAdd([...list]);};
 const _updateButtons=updateButtons;
 updateButtons=function(){
-  _updateButtons();$("#csvall").disabled=$("#csvTop").disabled=!items.some(i=>i.up&&i.up.s==="done"&&i.out);if(mode==="logo")return;
+  _updateButtons();$("#csvall").disabled=$("#csvTop").disabled=!items.some(i=>i.up&&i.up.s==="done"&&i.out);if(mode==="logo"||mode==="clean")return;
   const st=store[mode];
   $("#go").disabled=busy||!readyJobs().length;
   $("#clear").disabled=busy||(!st.pool.length&&!st.items.length);
 };
 const _render=render;
 render=function(){
-  _render();if(mode==="logo")return;
+  _render();if(mode==="logo"||mode==="clean")return;
   const st=store[mode];
   $("#count").textContent=st.pool.length+" image"+(st.pool.length===1?"":"s")+" · "+st.jobs.length+" set"+(st.jobs.length===1?"":"s");
   if(!items.length)$("#rows").innerHTML='<tr><td colspan="11" class="empty">No results yet — fill the slots above and click Proceed</td></tr>';
 };
+
+/* =====================================================================
+   CLEAN & FIT: removes the labels / logos you tick from product images and makes
+   the product fill the square (wide products fill left+right, tall ones top+bottom)
+   ===================================================================== */
+MODES.clean={nav:"Clean & Fit",title:"Clean & Fit",hint:""};
+HERO.clean=["Remove labels and logos, then fill the frame with the product.","Tick what to remove (free installation, renewed, refurbished, free gift, savings offers, Raya / i2 / ASUS or your own logos). The rest of the picture stays, then the product is centred and scaled to fill the white square: wide products (AC) fill left and right, tall ones (fridge) fill top and bottom. All processing happens on your device.",["Add images","Proceed","Download or upload"]];
+store.clean={items:[],pool:[],jobs:[]};
+MODE_ZIP.clean="clean-images";
+const CLEAN_WORK=520;
+const CL_TPL={inst:"/vz4y6rL5+7t7uzu7u7u7+7u7uzs7Ozt7u7u7u7t6+vr6+zw7+vr6+vp6urq6+zt7e7t7ezs7Ozr6enr7Orq6uvr7Ozs7e3s7Ozs7Ozt7evp6uzt7Orq5+nkya3N9/3+/fa+vOPp6uvr7Ovp6ejp6enp6uvr6uro5+jq6uvr6uno5+jo6enp6enp6enp6enp6enq6urq6urr6Onp6ejo5+bn6Ojp6enq7O3t7evr6+rq6urq6urq6urr7Oa+u/X7+sDB6Ojp6uvr7Ovp6urr7Ozs7Ozt7Ozs6+vu7e3u7ezq6erq6+zs7e3t7e3s6+rq6urq6urq6urq6+vr6+rq6urq6urq6urq6+3t7Ozt7Ozr6+vr7Ozs7Ozs7OvsxcD43Lrn6Onp6erq6+np6urr7Ozs7Ovq4t/f4OPm7Ozt7e3r6urr7Ovr6+vr6+vs6+rq6urq6urq6urq6+vr6+rq6urq6urq6urq6+zs6+vr6+vq6+vr6+vr6+vr6+rp6rbcs97r6urq6enq6urq6urq6+zs6+m8a21qbGnB6ezu7u7t7Ozs7Onp6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6+vr6urq6urq69+usunq6urq6enq6urq6urq6+zs7Ot9kbO2t5CD6Ozt7u7t7Ozs7Onp6erq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6+yvz+vs6+vr6urq6urq6uri5ejpwoNSrbq+vqxckMro6ePh5+zs7Ozs6+rq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6+zH2uvs7Ovr6urq6urq6bFiYZhxYomovb2+v76rgF10nmZctefs7Ozs6+rq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6+3b2+vs7Ovr6+vr6+vnsmammHaVuLy6vL2+v7++wLeNdKWeXbHl6+zs6urq6urq6urq6urq6uvs6+vr6+vq6urq6urq6urq6urq6urq6ens6urq6urq6urq6urq6urq6+vf3ezs7Ovr6+vr6+m/Xqe/v8G/vLy7vL2+v7+/vr++u768nVa66uvr6urq6urq6urq6urq6uvs7Ozs6+vq6urq6urq6urq6urq6urqzb7a6urq6urq6dDHycro6erq6+rd3uvs7Ovr6+vr6uVto7u+wMDAvr3Au7e1vLu/v7++vb+8vJJv6err6urq6urq6urp6erq6uvr7uvq6+vq6urr6+vr6urp6urp6unWhJLb6unq6urq56Oil5jn6Orq6+vc3urs7Ovr6+vr6+t7kcC/wMDAwbmWc2JfZHCUt7+/v7++vIuE5+rr6urq6urq6uPI1+zr6+vr3MTf7Ozr6+zs7Ozs6+vn0Mnn6uSig6rS5Ojo6dnK397cv8Xm6urq6+zc3urs7Ovr6+vr6+u6XrvAwL/AnmV6rcrUz6p3Z6PBwMC/ul6/5+rr6+vq6urq6tWDue7s6+rpvoHJ7Ozr6+vs7Ozs7OzlkZHh6ciGg4N/rN7m6K+A2enkkpbk6urq6+zc3+rs7ezs7Ozs7OmCib6/v8CWYLngwZmRn9LitVuRv8DAvoKG6Ovr7Ozr6+vr69KEtuzr7Ovovn3J6+vr6+vr6uvr7Ovoj5Pi59bJzcGSgbXm6a5+2enjjZPk6urr7Ozc4Ors7ezs7Ozs7NJeub7Av55fzNd6ZXuMeXDj58NeqcHAwbFd1uvq7Ozr6+vr69eFmdvg4eLftn3D4+Hg4OLj4+Pj5OTcjZPe5ePe3NzNhZzk562Bz+Dbi5fk6urr7Ozc4evs7Ozs7Ovq6qVxvL6/vGuz1myGwcXDiX7i5OmwaLu+v7xwreXo7e3s7Ozs7OahgYmPj46Qg36Ok5KQkJGSkpKSkZKPfYmUj5CQkZCNgI/h46l7jY+Rgajk6Onr7O3c4uvs7Ozs7OzMglugvr/CpHXjioPJyciJcdXn29znaqO9vsCeXoHM7e3s7Ozs7Ozjt56Zko+PlJeTlJSVlZaXl5eXlpKVlpGQkpOTlJSXlZ3f26GCk5mZptfn6Onr7O3c4+vs7Ozs7Op8g7DBv7/AgKDgYLbCwqZj4OjCXWbcmH68vr68r4GA7Ozs7Ovr6+vr7erfnrzn6evr7Ozs7Ozr6+vs5qWmoabn6uvr7Ozr6+jhk3+j5ejr5+np6urq6+zc5Ovr6+vr7Oh1scC+v7+/arzGacPAwpd/679coWu5s3K8vb29vql86+vr6+vq6urq6+zir8vq6+vp6+vr6+vs7Ozs5re7urrl6uvr7Ozs7Ovfsr/i6ejq6enq6urq6uzb4urr6+vr7Olzs8C/vr6+acq2csTBw7Bid2CgxHS5wnK7vr29vqt46uvr6+rq6urq6+zs5ufr6+rp6unq6uvs7Ozr6uvq7Onq6+vr7Ozs7Ovp6+7s6uvr6uvr6urq6uzb4Orq6+vr7OlyssG/vr28Y8O6ZsLCw8W4o7THv228um28vb6+vqp56erq6urq6urq6+zs6+rr6+vq6urq6urr6+vr6+zt7e3s7Ozs7Ozs7Ozr6+zs6+vr6+zs6+rq6uzb3+vq6+vr7Op7hqvAwb+LZtCTdcHDw8PCxcTHt2rYnIW+vr27poOG6uvq6urq6urq6+zt7Ovr6+vr6urq6uvr6+vr6+3v7Ozr7O3t7Ozs7Ozs7Ozs7Ozt7Ozs6urq6uzb3+vq6urr7OzPg12kvpJmy5RsuMPDw8PExcfEdZvjbaa/v7+ZXojR6+zr6+rq6urq6+zs7Ozs7Ozr6enq6uvs7Ozs7djC4sjB5uzs7Ozs7Ozs7Ovq7O3t7Ozs6urq6uzb4Ovq6urr6+zr6qZ2k2fMlXG3xMLDwMbEw7l9d+Otbrm9vr1vs+nm7Ozr6+rq6urq6+zs7Ozs7Ozr6enq6uvs7Ozs6rOI26KH3uvs7Ozp6uzs6unq6+zs7Ozs6urq6uzb3+vq6urq6urr7NlbZMaabLfCw8Sya252bWOT3bxgp7y8vbBh3urr6+vq6urq6urq6+zs7Orq6+zr6urr6+zt7e3t6Mu236GF4evq4c+/wNfo6enq6uvr6enp6urq6uzb3+zq6urq6urr7OqrvptpucbExLBloL6xvdniq2CcvLy8vH6Q5+rr6+vq6urr7evq6+vs5d7n6uvs6+rr6+3u7u7s6KiC1KKE4Ovno4OBf5PH5unp38vD1Onq6erq6uzb3+zq6urq6urr6urqnGazxMXFs2aj3cnNzaVqZaO6u7y8uV7C6Orr6urq6urs7MWk3erqtoee2unq6urr6+vq6urp6KqA06GF3+nopbfLtIiP4unln4aBhcXn6evq6+3c3+zq6urq6urr6OahYbXCwsO2ZqPTZmBiY32Zt7y6u7y8vYV/6err6erq6uvt7bN/0Ojpzph7o93g4OHi4uLh4eHh3qB+1aKA0+Lk4uHi4KmCzOPSgqzQjJjj6+vq6+zc3+zq6urq6urr6aZkssfGxLZlps1oire9ub2+u7y7u7y8vphz6unr6urq6urs7MN/vefp5bZ9gIuQj4+QkJCPj4+PjoeK26p8iY6PjYuMiYiBjpOOfrTVjJTk7Ozr6uzb3+zq6urq6urr3GOtwsbGuGad1GuLvL6+vr++vLu+vr68n1zC6Onq6urq6urr7NiFj8zcx5KFrZuVk5KSkZKTk5OUlJfD59qnl5aVk5WTk5KSk5SUh4iVgLPp7Ozr6uvb3+zq6urq6ujszWnDxMS3aKHWaoy+ury9vr+/vbSLa5yZXcTn6unq6urq6urr6+vBhICIfoHD5eXn6Ono6Onp6enq6+rn6Onq6Ofo59iVu+vr6+vqz6iduOPs7Ozs6+3d3uzq6urq6unr3mqfwLNqnuSrTn2ov72+vr6mfmJ7pWxnv+rr6urq6urq6urq6urq1a6rs87n6Onr7Ozs7Ozs7Ozs7Ozs7Ovq6urq6eGxyu3s6+rq6ujp6uvr6+vr6+3Z0ezq6urq6urp5rxhaF2X5erlw5JZtb6/v6xflcrk6OHg6+rr6+rq6urq6urq6urq2qPEos/n6Onr7Ozs7Ozs7Ozs7Ozs7Ovq6urq6urq6uzs6+rq6unp6+vr6+vr6+3Jtunq6urq6urr6+vgytjn6uvr7Od7kbO1tImH6uvq6+vs7Ozs7Ovq6urq6urq6urq1pS9jsjr6urr7Ozq6+vr6+vr6+vr6+rq6urq6urs6+zs7Ovr6+rq6+vs7Ovs7OqvtuXp6erq6urr6+vp5+fo6uzs7enAa3Fxb27H6evr6+zs7Ozs7Ovr6urq6urq6urq7OXr5Ofr6+vr7Ozq6urq6urq6urq6urq6urq6urs7e3t7ezs7Ovr7Ozs7Ozs7OSqz7/n6urq6uvr7Ovo6Onq6+zr7ezp4d/h4eTp6+zs7O3t7e3s7Ovr6urq6urq6urq6urr6uvs7Ozs7Ozr6+rp6urq6urq6urq6urq6urs7Ozs7Ozs7Ozs7Ozs7Ozs6b/Q9bXP6urq6+vs7Ovq6urq6+vr7e3q6uvs7e3s7Ozs7Ozs7Ozs7Ovr6urq6urq6urq6+vs7Ozt7O3t7e3s7Ovq6uvr6urq6urq6urq6urs7Ozs7Ozs7Ozs7Ozs7OzszLL0+u+rzOjp6evs7Ozr6unq6+vq7O3s7O3t7e3s7Ozs6+rr6+vs7Ovr6urq6urq6urq6urr6+zs7Ozs7Ozs7Ovr6+rq6enp6enq6urq6urr6+zs7Ozs7e3s7Ovs6+zOqO/7/PzwtbHb6+3s7ezr6+vt7ezq7O3t7u/v7u3t7Orq6urq6uvr6+rq7O3r6+vr6uvr6+vs7Ozs7Ozs7Ozq6uzs6+rq6enp6enp6enq6urp6uzt7e3s6urr6+rq3bm27/v8/Pv6+N3Ar6qvrquqqqqqq6usqqmqq6uqqKioqamqqqurq6qpqampqqqpqampqampqamqq6qqqqqqqqusrKqpqampqqqqqqmpqamqrKyrq6qqqqmoqKioqKqputz2+vz8",renew:"///+8saQkJaYl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eWlpaXl5eXmJiYl5eXlpaWlpWWlpeXl5eXl5eXl5eWlpSTtur+//////7gl53P4+bn5+fn5+fn5ufn5+fn5ufn5+fn5+bn5+fn5+fn5+fn5+fn5+fn5+fm5ufn5+fn5+fn5+fn5+fn5+fn5+jo5+fn5+bm5+jo6Ojo6Ojo6Ofm5eTWrI/O/P///t+NvuXo6enp6Ojo6Ojn5+jo6Ojo5+jo6Ojo6Ofo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo5+jo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojn5+fm5s2Myf3/75HC5+jo6enp6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ofo6OfUi9/+u6Ll6Onp6enp6Ojo6Ojo6Obn5ujo5ufn5+jo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojp6ejnvKD5iNTn5+jp6enp6Ojn6Ofn5t/SxLm5x9Xh5ujo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6efp4pHblefo6Ojo6Ojo6Ojn5uPEjXl0dn18d3d+nNHl6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ofo6K+6qejp6Ojo6Ojo6OjlxH91kqqvs7Gxs6+jiHOT1ujn6Ojo6Ojo6Ojo6Ojo6Ojo6Ojn5+jo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo5+fn6Ofo6cSksOfo6Ojo6Ojo6OCeb5SxrpmJfHN2gIyfsKyKp+Pm6Ojo6Ojo6Ojo6Ojo6Ojo6Ofo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojn6Ojn5OHn5+jo6c2bsufp6Ojo6Ojn4Yx6qq2NbYGpvcfGuZ93cpa0taWn5efo6Ojo6Ojo6OjgoZuam7jj6ejo6Ojo6Ojo6Ojo6Ofn6Ojo6Ojo5+jo6Ojo6Ojo5+jo6Ojo6Ofnvprn5+jo6c+btOfp6Ojo6OjfjHyuonWNzubo5+fo5+bivnx8q6p0pubo6Ojo6Ojo6Ojbd8HHwIOo5ufo5+fo6Ojo6Ofo6Ofn6Ojo6Ojn5+fo6Ofo5+jo5+jo5+fn5+fnuY/o6Ojo6dCatufp6Ojo6OemeLCccLLl6Ofnwpydm5u05dqadKmmcMHn5+jo6Ojo6OjdeOHn6cCA5+S5pbDf58++saPB5+fhsqS34+C65OfZzubnwdLozqiozefm1qmllpDn6Ojo6c2Ytujp6Ojo6OJ5nqFvv+jo6OjkmMXIx5+35ufjpHWtmHjb5+jo6Ojo6OjdeOHl6biF5q2QwJ+R5K58sbV8y+WUnr6TpuJ+2uiXeObniMzQf7m3gNPdg6e/lpDn6Ojo6M2Ytenp6Ojo6OaYcW6x6Ono5+jHpMrEwJDi6Ofn44+HsXyq6Onp6Ojp6OjcdbK0rX6933rP4t551a+j6OiYudd93eLNg+eKw+GDgdTce+ClquTik7rEhOXoupLn6Ojo6M+Ztenp6Ojo5+ffvcjm6Ofo6Oedx8PDoLPn5+jo6NFypp134ufp6Ojp6OjcdKCkf6Ln2XSHh4l71rCi6OiftNJwh4mEhuOlp8yMqajGi+eUfIeJd7q7lefoupLn6Ojo6M+Ztunp6Ojn5+Dm6Ojo6efo6NWczcK9kN/o6Ojo6Oefg69yxOfp6Ojp6OjcduLnynzd3H3T5eXk5q+i6OiftNV+4OPj5OjMjKOwz42lquedruTk5Oa+jOboupLn6Ojo6M+Ztujo6Ofo1H645+np6enp56m/xcOnrufn6Ojn5+jOcK6Fp+jo6enp6ejbduLo5Yq555eg09TS5K6j6eiftOGDrtLT1ufcg4DR44GEx+i/gsvU0OHVesDQm5Tm5+jo6M+Ztujo6OrdgXpwxejp6enp35nMxcOJlZublLbn4szJcaKTg8vM5Ojp6ejfoOTo6MWm59ygjZKq4sS96ei5xOnUm4+St+fmqaHl6LWc3enlsZCQm9jmv5GSo7Dn6Ojo6M+Ztufo6OSOgrKZddPo6ennubHIxMnPz9DEjMvmuWV1eKSpendlu+fp6ejn5+fo6Ofn6Ojn6Ojn5ufp6ejo5+nn5+fn5ubp6Ojo6ejn6Ono6Ofm5+jp5ujo6Ono6Ojo6M+Ztujo5qR3r7W0i4Dd6Onmk7+8vLu/xMOapObn0W6as7Wzs5l21efo6Ojn6Ofo6Ojo6Ojo6ejn6Ofo6Ojo6Ojo6Ofn5ufo6Ojo6Ofn6Ojo6Ofn6Ofo5+fn5+fn6Ojo6M+ZtujnsGypsbSxrX+O4+nTfIyKioedw6uJ3Ofo58JtoLW0nnHL6enp6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojn5+fn6Ojo58+atujkhWVxerGQcG5t1enk09TT05GQm4LE5ufo5+ewcqmob7nm5+jp6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojp6eno6Ojo6M+btujo3tPKdbCQitDY6Onp6Ofnx4aTe57n5+jo5+nmoXRzqubn6Ojo6Ojo5+jo6Ojo6Ojn5+jo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojn5+bm5+fn6Ojo6Ojo6Ojo6Ono6Ojn6M6btejo5+jlgZmkdODp6eno5+TQk4+Cgtrn5+jn6Onp4peZ5Ojn6Ojo6Ojo59u33Ojo6eW2z+bo6eno6Ojo6Ojo6Ojo6Ojo6OjkyKemwOPo6Ojo6OjasaS+4ujp6Ojn6M+btejo6Ojpq3+xd7jp6Onn4qKatq5/wOfn6Ojn6Ofn6OPm6Ojo6Ojo6Ojo6OKxlNvn5+bFkcXn6eno6Ojo6Ojn5+fo6Ojo6OfEn8nIopre6ejo5+CStc6dqefo6Ofn586btejp6ejp1G2onnnb5+fnvKSttreG4+jo6Ojn6M+ao9/p6enp6Ojo6Ojo6Onosazm5ufo0I3m6Ojo6Ojo6Ojn5+fo6Ojo6Ofk5+fn5q6Z4ufn58Oe5ufdhtzo6Ofn58+btujp6enp552EsYOU4+jnrouhjrOK4ufo6Ofn2XeKe6jp6Ojo6Ojo6Ojo6OnozpXm6Ojn4Yvg6Ojn6Ojo6Ojo6enp6enp6Ojo6Ojo6M6D0ufn6Lml5efji9fo5+jo6dCbtujp6enp59h4mat4nuLnyZPbkJ6X5efo5+fXhIiwgqLo6Ojo6Ojo6Ojm4+Piw5fm4+Pk1H/E4+Pj4+Pi4eHh4uPj4+Pj4+Pj4uDXsYae3OLj35uP3ePMjeHo6Ojo6c+btejp6enp6Oi/cKSreq/n5eXAe5Ta5+jn5cF6h7GYeNfo6Ojo6Ojo6OfRnp2blsfgopycmrOdnJ2enp6en5+enp6enp2dnZ2dnJqdudq0nJ2dma+2lJuUxunn6Ojo6c+btOfp6eno6Ofmsm2irrKsndHh2eTn5+THkXKXr5dyyeno6Ojo6Ojo6Ojk39/f4+fl4OHg4ufl4eHg4N/g4eDg4N/f4ODg4ODg4OLl5+fn4+Dg4ejo3Nbg5+fo6Ojo6dCbtOfp6eno5+fn6LRxk6+rh3N3h5OThXVwkK2siXbK6enn6Ojo6Ojo6Ojo5+fn5+fn5+jo5+jp6enn5+fn5+fn5+fn5+fn6Ofn5+Cf2Ofo5+jo5+fo5ufo5+fo6Ojo6M2bsOfp6eno5+jo5+jGfnqesa+llo6OmaixsJRyjtjn6Ono6Ojo6Ojo6Ojo6Ojo6Ojn6Ofo6Ojp6eno5+jo6Ofo6Ofo6Ojo6Ojn5+TJ4ufo6Ojo6Ofn6Ojn5+fo6evp6Mmdoefp6Ojo5+jo6Ojo4K13dYicqaytqJmGcYO/4+jo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6ejn6Ojo6Ojo6Ojo6Ojo6Ojn5+fo6Ofo6Ojo6Ofn6Ojo5+fo6uzq6Lixi+Dp5+jo6Ojo6Ojo6OjgwaOCdXN1eIiryuTn5+jo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6eno55/Pn7zo5+fo6Ojo6Ojo6Ofp6ejk3trb3+bm5ubo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6ejn0pHx3Y3Z5+jo6Ojo6Ojo6Ojo6Ofn6Ofn6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ofo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6ejhlsf+/MGU2ujo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojp6eno6Ojo6eno6Ojo6Ojo6Ojo6Ojo6Onp6enp6enp6ejn5+fn6Ofo6enp6enp6enp6Ojo6Onp6ejo6Ojo6Ojp6enp6OKkqPn///u9kMXl6Ojp6enp6enp6enp6enp6enp6enn5+fo6eno5+fn5+jo6Ojo6Ojo6Onp6enp6enp6eno6Ojn5+fo6enp6enp6enp6Ofn5+np6ejo6Ojo6Ojp6enn1Zeq8//////61JuXt8nNz8/Pz8/Pz8/Pz8/Pz8/Pz8/Ozc3Oz8/Ozs7Nzs7Ozs7Ozs3Nzs/Pz8/Pz8/Pz8/Pz8/Ozs7Oz8/Pz8/Pz8/Pzs7Nzs/Pz87Ozs7Ozs7Oy76gk8X3/v///////vbStaSfn6Cgn52dnZ6enp6enp6enp6enZ6enp6enp6enp6enp6enp6dnp+enpydoaCfoKGfn5+goKCgoKCgoKCgoKCgn56enp2dnZ6enp6enp6eo7PL8P3/////",refurb:"/////v7rzrWqpqampqampqalpqampqampqampqempqampqenp6empqampqampqampqampqampqampqampqampqampqampqampqampqampqampqampqanrLrU8v7/////////97yJqcTP0dHQz8/Pz9DQ0M/Pz9DQ0NDQ0NHQ0NDQ0NDQ0NHPz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/QzL6dkdD8///////wmaze6Onp6uvq6urq6urq6urq6urq6uvr6+vq6urq6uvr6+vq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6enq2Jmv+P///vSavOfr6urq6uro6enp6enp6enp6enp6erq6urq6+vr6+rq6urp6enp6erq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6enq6uaisfz//reo7Onr6+vq6enp6enp6enp6enp6enp6erq6urr6+vr6+rq6urp6enp6erq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6unnldf/6Y7k6urq6uvq6Onq6urq6urp6eXl5+jq6erq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6uro0pH1v7Dq6urq6urp6enq6ens38OdeGxpboWx0Ofo6urp6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urp55jkldDq6urq6unp6urp59iZV26Hoq6yqpl7Y2i45ujp6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urp6Le+kODq6urq6urq6enmpGODrcC2qZuXnq69v5xvfOro6erq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6s+mjuHp6urq6urq6OKEZqm+o3ZgaHJ2bmVkh7K6scrS5+rq6enp6urq6unp6enq6urq6urq6evr6+vr6+vr6+rq6+rq6urq6unq6urq6+rq6urq6urq6urq6urp6urq6tSjjeHq6+vr6urp43R9uqprbK7g7Ovr6urUkl2MuLhjp+rq6ejo6enq6uPBwcLb6uvq6urq4qGk4uvr6+vr6+vrtNfq6urT0unq6urqsd7o6erq6urq6urq6uGx7Orq6dWkjuHq6+vr6urmgny5n2Oi5evo6Ojq6enp6tSCbbiwZLjq6ejn6enq6tibyMGU4+vs7erqz67o6Onr6urq6urrqtPs7Ore3Orp7Ovqo9rs6urq6uzq6err7N+k7Orq6dWkjeHq6+vr6um+Z7ihXMfs6unp6ejd6urq6+vol2e3ol/Y6ejo6enq6teo6+uyyeavpcDno5iqz8vp4r/iuMPFq6GguujR0eexo6fipa6isejpu6Ow5+m9oqOm7Orq6dWkjeHq6+vq6uq9a6Neyunq6+rq67Fv7Orq6+vp6ZB1vYSR6ujo6enq6tem4+CW2LLI6KjSyLDiyL/o3qzdisbnq8vlpcnGwsSy5uLqpMnlqcvPrefCu9Ki5taj6+rq6dWkjeHq6+vq6urmmHmz6Onp6erq3F9v7+rq6+rp6eJqnrdf2ufo6enq6tiLn42/6JyutZ3Dzrbrx8Dq3ardoezrrNTqxLvGwtiYrNDsptvpvMS6prSwqb3G6t6k6unp6NSkjeHq6+vq6uvr6+3r6enp6enoiWtr7uro6enp6uq9bb96nunn6Onq6teq7MWu6qLT3dzozrfqyL3p3qreoOvrq9TpwL/Gwuvp1p7Pp9zrvsO4v97f473D6t+l6unp6NSkjeHq6+vq6s2n6Orq6enp6ejIXqht7Onp6enp6uroZqqld+ro6enq6teq6uOY47ms087j0rnp2JrRr6nfouzqqb7QldjGwNvK1KDSptjqvcLYmtLT2tiW0bSl6unp6NSkjeLq6+nn2GlisOzp6enp6eZwn7Bm2tjY2Nzp6ujnmpG6Z93m6Orr6+PT6+rR3ejMvcPj4tjq6s2/09Llz+vq08DA1urg3N/Dwc/s1OXq3Nzq0r7A3OvRvs/U6unp6NWkjeLq6+rgcI6wXsPp6enp6qRtxbZkZGJhWmDj5nxrYoS8Zmlrounq6unq6urr6erq6enq6unq6urr6+nq6urq6unq6+rq6err6uvq6erq6+rq6uvq6urq6erq6urq6dWkjOHq6+x8erq9pF7W6unp1V6yxMXBwsLDd5zq52KOrba8sbBskOnq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6uvr6urq6urq6urq6urq6urq6urq6dWkjeHq6pdyvbu7vplm3OnofI/HxsbFxMSeaeTq6dJgob+8voZ85Ovq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6uvs6+vq6urq6urq6urq6urr6erq6dWkjeHq0lWEiq24kIpgjOrLTm51dneQx8Wkw+nq6uu/ZLG+lGXd6+vq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urrxM+15uvq6urq6urq6urpuNfA6urq6dWkjeHq562keom0WJmi1Orfu7u6uadnyKrj6urp6unqsmOXZNPq6uvq6urq6uro6urq6urq6urq6unq6urq6enq6urp6+rp6urq0NrL6Orq6urq6enp6urqyuLS6+rq6dWjjeHq6+nqvGzAcLbq6Onq6urq6s1ksV/n6+rp6unp6Z5bxevq6uvr6+vr6MXj6urq6tfk6urq6uHp6urf4urq6urjztPp6urq6ujg6erq6urp5c/T6Ovr6uXj6urq6dWijeHq6+rq42O4lH3q6erq6urq6s5jeKLq6+rp6enp6OfY6evr6+vr6+vhmKyb3Orq6LaY4Orq6Jrl6urNldDr69KYtKWc4uvr69ar6+rq6urmma6rpOjq68HE6erq6dWijeHq6+rq6oqLwWa+6unp6urq6s5Mc+Xq6+rp6ejDsNzp6err6+vr6+mk0urXluvr6+vPnurq65Xl6urp5pPj6eLr7OvSl+br69So6+rq6um9u+zspNfq67/E6urq6dWijeHq6+rq6c5itaJm3ejp6urq6s5Pxevr6+rp7LVienjk6Onq6+vr6+SZ6enql+jr7OvmmeTq65Xl6urq6aHc6urq6+vqobrp6dOo6+rq6uywyerrp9Hq6r/E6urq6dWijeHq6urq6umPhLyKcuHq6urq6uS66unq6urpwV2trl3e6erq6urr6+eb3uzij+vs7Ovjjtvr6JTs6urp557F6+vq6eW2j+Hq6sav6+rq6uvEs+nonb7q6rTO6erq6dWhjOHq6urq6uneapi/hnPk6erq6unq6unp6OerX6e8c53q6urq6urr6+rPl7Cbxuu1qamdpZ2nmLrsw6empJ2cqKmom5m+wKGop5zb6urq6darhJ6hqKKmo6Dp6urq6dShjeHq6urq6urq0GaWu7DJqdfs6unq6urswXtqrL18f+fr6urq6urr6+vr5NXh6ejZ2tve6OLZ3Orq39nX2uro3Nrb3+bq6uPZ1+Tp6urq5JTS2tnb6ejb3Obp6urq6dShjOHq6urq6urq6M9mjrm7iV11k62xqIpoY5vAsm2C6erq6urq6urr6+vr6uzp6err6+vo6uzI2b3r6urr6unr6+zs38fq6urq6unp6urp26Ls6+vr6+vr6Orq6urq6dShjd7q6urq6urp6OnagGejvraok354gputu7mNYKTm6erq6urq6urq6urq6urq6erq6urq6+zK2cHs6urr6urq6uvr38js6urq6urq6urq26Lr6+rq6urq6erq6urq6c+lk9Lq6urq6urp6enp5bhwZ5SouLy+u7SliV+A0Orr6urq6urq6urp6enp6urq6urq6urq6+vs6Onr6urr6urq6uvr6urr6urq6urq6urq2qrr6unp6enq6urq6urq6ri5urHp6urq6urp6enp6ejqv49qXWRmY190mtHq6uvq6urq6urq6urp6enp6erq6urq6urq6urq6urq6urq6urq6uvr6+vr6urq6urq6urq6erp6unp6enq6urq6urq55bh6ZDl6urq6urp6enp6ejp6evm3NfV2N/p6+rq6uvq6urq6urq6urp6enp6erq6urq6urq6urq6urq6urq6urq6uvq6uvr6urq6urq6urq6urq6enp6enq6urq6urq1471/bGu6urq6urp6enp6enp6enq6enq6urq6urq6urq6urq6urq6urp6enp6enp6erq6urq6enp6enp6enp6urq6urp6erq6erq6urq6urq6urq6enp6enq6urq6uromND+/vCQwenq6urq6urq6urq6urq6urq6urq6urq6urq6urq6unp6enq6urq6enp6enq6urq6enp6enp6enp6enp6enp6enp6enp6enp6enq6urq6urq6urq6urq6uerp/v+//7rkK7o6+rq6urq6urq6urq6urq6urq6urq6urq6urq6unp6enq6urq6enp6erq6urq6enp6enp6enp6enp6enp6enp6enp6enp6enq6urq6urq6urq6urq45yj9v/////+8a6Qudvh4eHh4uLi4uLi4uLi4uLi4uLi4uLi4uLi4eDg4ODi4uLi4eDg4OHi4uLh4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODh4eHi4eHh4uHh4NOojMD4/v///////vvksZqNi4uLioqKioqKioqKioqKioqKioqKioqKiomJiYmKioqKiYmJiYmKioqKiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmKioqKioqKioqKkJ2+6/39/v/+",save:"///////vxZ6Og4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODiZe85Pz/////////9bCRrsne5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fo4dK5k53p///////tiq3i6urp6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urp6unq5r6J1P7///GJxunq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urYhtn//KS16erq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urqzo7z1pHm6urq6urq6urq6urq6urq6ujk4+Pj4+Pl6erp6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6a28osPq6urq6urq6urq6urq6urq45Ftbm5ubm5tuOnp6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6tqBguPq6urq6urq6urq6urq6urqqnDQ1dXW1tbBWtnp6erq6urq6urq6urq6urq6urq6urq6unp5N3m6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urp6uqSjurq6urq6urq6urq6urq6urpgqnmZ3LfnabpZr/q6urq6urq6urq6urq6urq6urq6urq6urqvH7J6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6uqklerq6urq6urq6urq6urq6urqgarkZGuQZtTpZ7/q6urq6urq6urq6urq6urq6urq6urq6urp1Lja6erq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6uqrlurq6urq6urq6urq6urq6urqgarp1Yhgp9jqZ7/q6urq6urq6urq6urq0LfS6urq6ca32erlzrrA3enq6undwLzW6enq6su+3urq6urq6urq6urq6dOuq83o6urq6uqrlurq6urq6urq6urq6urq6urqgarqlG2hXn7qZ7/q6urq6urq6urq6urqtX+56urq6J9/x9CSf39/hsjp6suGf3+Bwenq6p1/zerq6urq6urq6urqyIOCg4G+6urq6uqrlurq6urq6tyXeHNzc3Nzc3N6f5vqnNjSgbTpXsTq6urq6urq6urq6urqtX+56urq6J9/q4mOv825gIzg5pd/tLuEjOHq6p1/zerq6urq6urq6urqkoTH0q/P6urq6uqrlurq6urqzF12naKioqKioqKmo1iJwdiak5R7b+Tp6urq6urq6urq6urqtX+56urq6J9/gJfe6urpnn/E4IuH6eiWgM7q6p1/zerq6urq6urq6urqhZDj6unq6urq6uqrlurq6urpZI+8vb29vb29vb29vaZxYGVwgZGn3Ojo6Ojo6Orq6urq6urptX636urq6J1/g8LW1tbWqn6x5JKAzNaMf8vq6p1+v9bW1tbW1tbW1tbWiYTG1tbZ6urq6uqrlurq6urFV7m9vb29vb29vb29vb2eRoy3f11ZWVpaWlpZW3nH6urq6urqxH+n6urq45F/f4SEhISEgX+s6biAg4Z/f8vq6Zx+goSEhISEhISEhISEgH+ChISV6urq6uqrlurq6uqmb729vb2zipG2vb29vbist7tub6u1tbW1tbW1s5FW0erq6urq3Yt/yuXktX+KmZmZmZmZmZm+6ujDmJWPgM7p349/lpmZmZmZmZmZmZmZmZmZmZmm6urq6uqrlurq6uqlcL29vbRfem9qvL29t254vatXvsTBqLPEw8PBxMSDlurq6urp6cCDg5SSgIjS6unq6urq6urp6enq3aCDi9+9k3+U5+rq6urq6urq6urq6urq6unq6urq6uqrlurq6uqlcL29vZ5s6N9csr25a262vaVjxMSHX1mww5Z0xMSViurq6urq6ujKmIaIoNTp6urq6urq6urq6urp1IaWyemmjaXb6erq6urq6erq6urq6urq6urq6urq6uqrlurq6uqlcL29vadcybdXt7Vpb7e9vaVjxMRui2OjklqqxMSViurq6urq6urq6erq6unq6urq6urq6urq6unp6urp6enp6urp6urq6urq6enq6urq6enp6urp6urq6uqrlurq6uqlcL29vbuKWFyWtWpvuL29vaVjxMSwcIWPWKrDxMSViurq6urq6urq6urq6unq6urq6urq6urq6urquLzn6urq6urq6erq5bi/1rPZ6urqxLPY3bLB6urq6uqrlurq6uqlcL29vb29ubm2aHK4vb29vaVjxMTDwo9XopCpxMSViurq6urq6urq6urq6urq6urq6urq6urq6urpkJjk6urq6urq6urq4ZGcxobL6urqoX/I0n+b6urq6uqrlurq6uqlcL29vb29vbRodLmWb32vvaVjxMTDjVqtZnhSusSViurq6urq6urq6urq6urq6urq6urq6urq6urp3+Dp6urq6urq6urq6d/h5d7m6urqoX/I0n+b6urq6uqrlurq6uqlcL29vb29tmZ0up1csYhqvaRjxMSkV67DYnpOucSViurq6urq6uSeneHq6urq6urq6r6Vyurq6uSxlpSn4erp3qeTmb/o6urqwpW/6urqoX/I0n+b6urq6uqrlurq6uqlcL29vb21Yni6vYeU6tBTvatXvsS/usTEto+pw8OElurq6urq6uOLid/p6urq6urq6rN/wunq6KZ/kZWBlOTnkICLhYC96urpuH+z6erqoX/I0n+b6urq6uqrlurq6uqlcL29vbdleLm9vZ5aroZrvbtvb6eurq6ww8O8rJBX0urq6urq6uOLid/q6urq6urq6bN+wurq4IuJ5OeZgMvPf5jgzIGX6unpuH6z6erqoX7I0n+b6urq6uqrlurq6uqmb729vbaQu729vbyXcn6yvb23fmFgYGBWgb93WnvF6erq6urq6uOLid/q6urq6urq6a5+xOrq3oaQ6emkf8bDfp/n3oaN6unptX+76urpn3/I0n+b6urq6uqrlurq6urDWLq9vb29vb29vb29vb29vb29qqPq6unddm5huurq6urq6urq6uOLg6esq6urq6urqYh/oKusqIWAusaIh9nhhIOlp4KFrKyri36cq6uqhIHU0n+b6urq6uqrlurq6uroYpG8vb29vb29vb29vb29vb25ap3q6urp4Y1Gwerq6urq6urq6t6If35/f39/f39/f39/f39/f35/f3+FvenpvoZ/f39/fn9/f35+f39/gKTm0n+b6urq6uqrlurq6urpyl17m6S6vb28pqGhoaGhoJJkfePq6urq6ujb6Orq6urq6urq4LaAjMHCwsLCwsG6vL65wMLCwsLCwsfg6erq6eDEq4GPwsLCwsLCwsLC0ejq4cLN6urq6uqrlurq6urq6taYdVCbvbyJWW9vb29vcICr6Orq6urq6urq6urq6urq6urojn+Eyunq6urq6tmMqb2G1+rq6urq6urq6urq6uq4gYO+6unq6urq6urq6urq6urq6urq6uqrkOrq6urq6urp6XiSvIdh0+rq6urq6erq6urq6urq6urq6urq6urq6uros7zW6erq6urq6t+vwc6s3urq6urq6urq6urq6urKtNDo6urq6urq6urq6urq6urq6urq6uqmhOfq6urq6urq6XiQgmXU6erq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6uqWnMvq6urq6urq6o9ZZNLp6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6uWH0p/p6urq6urq6uC62+rq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6bms+ZbF6urq6urq6urp6erq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq14rp/+KF2urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urjj8f////UhMbn6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6dONuv3/////5pySyd/n6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6OHSoZHT//////////ran46DgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgH9/goibz/X/////"};
+/* ===== shared core (pure functions on RGBA arrays) ===== */
+const CL_FILL=[217,239,255], CL_STROKE=[76,113,131];
+function clThumb(rgba,W,H,x0,y0,x1,y1,tw,th){   /* area-average luminance of the box [x0..x1]x[y0..y1] into tw*th */
+  const out=new Uint8Array(tw*th),bw=x1-x0+1,bh=y1-y0+1;
+  for(let ty=0;ty<th;ty++){const ya=y0+ty*bh/th,yb=y0+(ty+1)*bh/th;
+    for(let tx=0;tx<tw;tx++){const xa=x0+tx*bw/tw,xb=x0+(tx+1)*bw/tw;
+      let sum=0,wt=0;
+      for(let y=Math.floor(ya);y<Math.ceil(yb);y++){if(y<0||y>=H)continue;const wy=Math.min(y+1,yb)-Math.max(y,ya);
+        for(let x=Math.floor(xa);x<Math.ceil(xb);x++){if(x<0||x>=W)continue;const wx=Math.min(x+1,xb)-Math.max(x,xa),w=wx*wy,o=(y*W+x)*4;
+          sum+=w*(0.299*rgba[o]+0.587*rgba[o+1]+0.114*rgba[o+2]);wt+=w;}}
+      out[ty*tw+tx]=wt?Math.round(sum/wt):255;}}
+  return out;
+}
+function clDist(a,b){let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length/255;}
+function clBg(rgba,W,H,tol){
+  const t=Math.max(1,Math.round(Math.min(W,H)*0.012)),R=[],G=[],B=[];
+  const grab=(x,y)=>{const o=(y*W+x)*4;R.push(rgba[o]);G.push(rgba[o+1]);B.push(rgba[o+2]);};
+  for(let k=0;k<t;k++){for(let x=0;x<W;x++){grab(x,k);grab(x,H-1-k);}for(let y=0;y<H;y++){grab(k,y);grab(W-1-k,y);}}
+  const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1];};
+  let br=med(R.slice()),bg=med(G.slice()),bb=med(B.slice());
+  let near=0;for(let i=0;i<R.length;i++)if(Math.max(Math.abs(R[i]-br),Math.abs(G[i]-bg),Math.abs(B[i]-bb))<=tol*1.6)near++;
+  if(near/R.length<0.5){br=bg=bb=255;}
+  return [br,bg,bb];
+}
+/* foreground = everything that is not background connected to the border; then grouped into objects */
+function clObjects(rgba,W,H,bgc,tol){
+  const N=W*H,[br,bg,bb]=bgc;
+  const dist=i=>{const o=i*4;return Math.max(Math.abs(rgba[o]-br),Math.abs(rgba[o+1]-bg),Math.abs(rgba[o+2]-bb));};
+  const isBg=new Uint8Array(N),stack=new Int32Array(N);let sp=0;
+  const push=i=>{if(!isBg[i]&&dist(i)<=tol){isBg[i]=1;stack[sp++]=i;}};
+  for(let x=0;x<W;x++){push(x);push((H-1)*W+x);}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1);}
+  while(sp){const i=stack[--sp],x=i%W;if(x>0)push(i-1);if(x<W-1)push(i+1);if(i>=W)push(i-W);if(i<N-W)push(i+W);}
+  const fg=new Uint8Array(N);let fgN=0;for(let i=0;i<N;i++){if(!isBg[i]){fg[i]=1;fgN++;}}
+  const r=Math.max(2,Math.round(0.012*Math.max(W,H)));
+  const tmp=new Uint8Array(N),dil=new Uint8Array(N);
+  for(let y=0;y<H;y++){const o=y*W;let last=-1e9;for(let x=0;x<W;x++){if(fg[o+x])last=x;tmp[o+x]=(x-last<=r)?1:0;}
+    last=1e9;for(let x=W-1;x>=0;x--){if(fg[o+x])last=x;if(last-x<=r)tmp[o+x]=1;}}
+  for(let x=0;x<W;x++){let last=-1e9;for(let y=0;y<H;y++){if(tmp[y*W+x])last=y;dil[y*W+x]=(y-last<=r)?1:0;}
+    last=1e9;for(let y=H-1;y>=0;y--){if(tmp[y*W+x])last=y;if(last-y<=r)dil[y*W+x]=1;}}
+  const lab=new Int32Array(N),comps=[];
+  for(let s0=0;s0<N;s0++){
+    if(!dil[s0]||lab[s0])continue;
+    const id=comps.length+1,c={id,area:0,x0:W,y0:H,x1:-1,y1:-1};sp=0;stack[sp++]=s0;lab[s0]=id;
+    while(sp){const i=stack[--sp],x=i%W,y=(i/W)|0;
+      if(fg[i]){c.area++;if(x<c.x0)c.x0=x;if(x>c.x1)c.x1=x;if(y<c.y0)c.y0=y;if(y>c.y1)c.y1=y;}
+      if(x>0&&dil[i-1]&&!lab[i-1]){lab[i-1]=id;stack[sp++]=i-1;}
+      if(x<W-1&&dil[i+1]&&!lab[i+1]){lab[i+1]=id;stack[sp++]=i+1;}
+      if(y>0&&dil[i-W]&&!lab[i-W]){lab[i-W]=id;stack[sp++]=i-W;}
+      if(y<H-1&&dil[i+W]&&!lab[i+W]){lab[i+W]=id;stack[sp++]=i+W;}}
+    comps.push(c);
+  }
+  return{comps,lab,fgN};
+}
+/* finds Raya-style labels by their colours (light-blue fill + dark outline); returns their boxes */
+function clFindLabels(rgba,W,H){
+  const N=W*H,F=CL_FILL,S=CL_STROKE,ink=new Uint8Array(N),isF=new Uint8Array(N);
+  for(let i=0;i<N;i++){const o=i*4,r=rgba[o],g=rgba[o+1],b=rgba[o+2];
+    if(Math.max(Math.abs(r-F[0]),Math.abs(g-F[1]),Math.abs(b-F[2]))<=14){ink[i]=1;isF[i]=1;}
+    else if(Math.max(Math.abs(r-S[0]),Math.abs(g-S[1]),Math.abs(b-S[2]))<=24)ink[i]=1;}
+  const rr=Math.max(1,Math.round(0.006*Math.max(W,H))),tmp=new Uint8Array(N),dil=new Uint8Array(N);
+  for(let y=0;y<H;y++){const o=y*W;let last=-1e9;for(let x=0;x<W;x++){if(ink[o+x])last=x;tmp[o+x]=(x-last<=rr)?1:0;}
+    last=1e9;for(let x=W-1;x>=0;x--){if(ink[o+x])last=x;if(last-x<=rr)tmp[o+x]=1;}}
+  for(let x=0;x<W;x++){let last=-1e9;for(let y=0;y<H;y++){if(tmp[y*W+x])last=y;dil[y*W+x]=(y-last<=rr)?1:0;}
+    last=1e9;for(let y=H-1;y>=0;y--){if(tmp[y*W+x])last=y;if(last-y<=rr)dil[y*W+x]=1;}}
+  const seen=new Uint8Array(N),stack=new Int32Array(N),out=[];
+  for(let s0=0;s0<N;s0++){
+    if(!dil[s0]||seen[s0])continue;
+    let sp=0,fill=0,x0=W,y0=H,x1=-1,y1=-1;stack[sp++]=s0;seen[s0]=1;
+    while(sp){const i=stack[--sp],x=i%W,y=(i/W)|0;
+      if(ink[i]){if(isF[i])fill++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+      if(x>0&&dil[i-1]&&!seen[i-1]){seen[i-1]=1;stack[sp++]=i-1;}
+      if(x<W-1&&dil[i+1]&&!seen[i+1]){seen[i+1]=1;stack[sp++]=i+1;}
+      if(y>0&&dil[i-W]&&!seen[i-W]){seen[i-W]=1;stack[sp++]=i-W;}
+      if(y<H-1&&dil[i+W]&&!seen[i+W]){seen[i+W]=1;stack[sp++]=i+W;}}
+    if(x1<0)continue;
+    const bw=x1-x0+1,bh=y1-y0+1;
+    if(fill>=0.0012*N&&fill>=0.12*bw*bh&&bw>=0.12*W&&bh>=0.05*H)out.push({x0,y0,x1,y1,fill});
+  }
+  return out;
+}
+
+const CL_LABEL_OK=0.07, CL_LABEL_GAP=0.01;
+/* o: {tol, types:{inst,renew,refurb,gift,save}, tpls:{id:Uint8Array}, logos:[{id,ar,thumb}], any}  */
+function cleanAnalyze(rgba0,W,H,o){
+  const tol=o.tol||10,N=W*H,px=new Uint8ClampedArray(rgba0);
+  const bgc=clBg(px,W,H,tol),rects=[],gone={labels:[],logos:[],other:0};
+  /* 1) Raya-style labels (found by colour, told apart by their picture) */
+  for(const L of clFindLabels(px,W,H)){
+    let id=null;
+    if((L.x1-L.x0+1)>=0.55*W)id="gift";
+    else{
+      const th=clThumb(px,W,H,L.x0,L.y0,L.x1,L.y1,96,40),sc=[];
+      for(const k in o.tpls)sc.push([k,clDist(th,o.tpls[k])]);
+      sc.sort((a,b)=>a[1]-b[1]);
+      if(sc.length&&sc[0][1]<=CL_LABEL_OK){
+        id=sc[0][0];
+        if(sc.length>1&&sc[1][1]-sc[0][1]<CL_LABEL_GAP&&!o.types[id]&&o.types[sc[1][0]])id=sc[1][0];   /* too close to call: follow what is ticked */
+      }
+    }
+    if(!id){gone.unknown=(gone.unknown||0)+1;if(o.anyLabel)id="other";}
+    if(id&&(id==="other"||o.types[id])){
+      const m=Math.ceil(0.008*Math.max(W,H))+1;
+      const r={id,x0:Math.max(0,L.x0-m),y0:Math.max(0,L.y0-m),x1:Math.min(W-1,L.x1+m),y1:Math.min(H-1,L.y1+m)};
+      rects.push(r);gone.labels.push(id);
+      for(let y=r.y0;y<=r.y1;y++)for(let x=r.x0;x<=r.x1;x++){const q=(y*W+x)*4;px[q]=bgc[0];px[q+1]=bgc[1];px[q+2]=bgc[2];px[q+3]=255;}
+    }
+  }
+  /* 2) logos: searched for by their picture at every size and position (works even when they touch the product) */
+  const hits=[];
+  for(const lg of (o.logos||[])){
+    let h=null;try{h=clFindLogo(px,W,H,lg.tpl,CL_LOGO_SCORE);}catch(e){h=null;}
+    if(h){hits.push({id:lg.id,x:h.x,y:h.y,w:h.w,h:h.h});gone.logos.push(lg.id);clPaintLogo(px,W,H,lg.tpl,h,bgc);}
+  }
+  /* 3) objects that are left */
+  const ob=clObjects(px,W,H,bgc,tol);
+  if(ob.fgN<N*0.002)return{bg:bgc,box:null,rects,hits,rm:new Uint8Array(N),gone,nObjects:0};
+  const comps=ob.comps,lab=ob.lab;
+  let main=comps[0];for(const c of comps)if(c.area>main.area)main=c;
+  const rmIds=new Set();
+  for(const c of comps){
+    if(c===main||c.area<N*0.0008)continue;
+
+  }
+  let x0=W,y0=H,x1=-1,y1=-1;
+  const thin=Math.max(3,Math.round(0.012*Math.max(W,H)));
+  for(const c of comps){if(rmIds.has(c.id)||c.area<N*0.0005)continue;
+    /* a thin line hugging the image border (scan / resize artefact) is not part of the product */
+    if(Math.min(c.x1-c.x0+1,c.y1-c.y0+1)<=thin&&(c.x0<=2||c.y0<=2||c.x1>=W-3||c.y1>=H-3)&&c!==main)continue;
+    if(c.x0<x0)x0=c.x0;if(c.y0<y0)y0=c.y0;if(c.x1>x1)x1=c.x1;if(c.y1>y1)y1=c.y1;}
+  if(x1<0){x0=main.x0;y0=main.y0;x1=main.x1;y1=main.y1;}
+  const rm=new Uint8Array(N);
+  if(rmIds.size)for(let i=0;i<N;i++)if(lab[i]&&rmIds.has(lab[i]))rm[i]=1;
+  return{bg:bgc,box:{x0,y0,x1,y1},rects,hits,rm,gone,nObjects:comps.length};
+}
+
+/* template for one logo: its visible part and ~450 sample points taken from its opaque pixels */
+function clLogoTpl(rgba,w,h){
+  let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(rgba[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1<0)return null;
+  const bw=x1-x0+1,bh=y1-y0+1,pts=[];
+  const st=Math.max(1,Math.floor(Math.sqrt(bw*bh/1400)));
+  for(let y=y0;y<=y1;y+=st)for(let x=x0;x<=x1;x+=st){const o=(y*w+x)*4;
+    if(rgba[o+3]>=250)pts.push([(x-x0+0.5)/bw,(y-y0+0.5)/bh,rgba[o],rgba[o+1],rgba[o+2]]);}
+  if(pts.length<40)return null;
+  /* spread the points so that an early stop still sees the whole logo */
+  for(let i=pts.length-1;i>0;i--){const j=(i*7919+13)%(i+1);const t=pts[i];pts[i]=pts[j];pts[j]=t;}
+  const n=Math.min(pts.length,450),u=new Float32Array(n),v=new Float32Array(n),g=new Uint8Array(n),r=new Uint8Array(n),gg=new Uint8Array(n),b=new Uint8Array(n);
+  for(let i=0;i<n;i++){const p=pts[i];u[i]=p[0];v[i]=p[1];r[i]=p[2];gg[i]=p[3];b[i]=p[4];g[i]=Math.round(0.299*p[2]+0.587*p[3]+0.114*p[4]);}
+  const mask=new Uint8Array(32*32);
+  for(let cy=0;cy<32;cy++)for(let cx=0;cx<32;cx++){const px=Math.min(w-1,x0+Math.floor((cx+0.5)/32*bw)),py=Math.min(h-1,y0+Math.floor((cy+0.5)/32*bh));if(rgba[(py*w+px)*4+3]>20)mask[cy*32+cx]=1;}
+  return{ar:bw/bh,n,u,v,g,r,gg,b,mask,vb:[x0/w,y0/h,bw/w,bh/h]};
+}
+/* searches every size and position for the logo; returns {x,y,w,h,score} or null */
+function clFindLogo(rgba,W,H,t,maxScore){
+  const N=W*H,G=new Uint8Array(N);
+  for(let i=0;i<N;i++){const o=i*4;G[i]=(0.299*rgba[o]+0.587*rgba[o+1]+0.114*rgba[o+2])|0;}
+  const offs=(tw,th)=>{const a=new Int32Array(t.n);for(let i=0;i<t.n;i++)a[i]=Math.min(th-1,Math.floor(t.v[i]*th))*W+Math.min(tw-1,Math.floor(t.u[i]*tw));return a;};
+  const score=(x,y,off,limit)=>{
+    const base=y*W+x,n=t.n;let s=0;
+    for(let i=0;i<n;i++){s+=Math.abs(G[base+off[i]]-t.g[i]);
+      if(i===47&&s>limit*48*255)return 1;
+      if(i===159&&s>limit*160*255)return 1;}
+    return s/n/255;};
+  let best={s:1,x:0,y:0,tw:0,th:0};
+  for(let f=0.05;f<=0.45;f*=1.1){
+    const tw=Math.round(f*W),th=Math.round(tw/t.ar);
+    if(tw<14||th<14||tw>W||th>H)continue;
+    const off=offs(tw,th),stride=Math.max(1,Math.round(tw/14));
+    for(let y=0;y<=H-th;y+=stride)for(let x=0;x<=W-tw;x+=stride){
+      const s=score(x,y,off,0.3);if(s<best.s)best={s,x,y,tw,th,stride};}
+  }
+  if(best.s>=1)return null;
+  /* refine around the best candidate */
+  const b0=best;
+  for(let k=-4;k<=4;k++){
+    const tw=Math.max(8,Math.round(b0.tw*(1+k*0.025))),th=Math.round(tw/t.ar),off=offs(tw,th),sd=Math.max(1,Math.floor(b0.stride/2));
+    for(let y=Math.max(0,b0.y-b0.stride*2);y<=Math.min(H-th,b0.y+b0.stride*2);y+=sd)
+      for(let x=Math.max(0,b0.x-b0.stride*2);x<=Math.min(W-tw,b0.x+b0.stride*2);x+=sd){
+        const s=score(x,y,off,1);if(s<best.s)best={s,x,y,tw,th,stride:b0.stride};}
+  }
+  if(best.s>maxScore)return null;
+  /* colours must agree too */
+  const off=offs(best.tw,best.th),base=best.y*W+best.x;let cs=0;
+  for(let i=0;i<t.n;i++){const o=(base+off[i])*4;cs+=Math.max(Math.abs(rgba[o]-t.r[i]),Math.abs(rgba[o+1]-t.gg[i]),Math.abs(rgba[o+2]-t.b[i]));}
+  cs=cs/t.n/255;
+  if(cs>0.2)return null;
+  /* structure check: a plain / uniform logo (or a plain area of the picture) is never accepted */
+  let mt=0,mi=0;for(let i=0;i<t.n;i++){mt+=t.g[i];mi+=G[base+off[i]];}mt/=t.n;mi/=t.n;
+  let vt=0,vi=0,cv=0;for(let i=0;i<t.n;i++){const a=t.g[i]-mt,b=G[base+off[i]]-mi;vt+=a*a;vi+=b*b;cv+=a*b;}
+  const st=Math.sqrt(vt/t.n),si=Math.sqrt(vi/t.n),ncc=cv/Math.sqrt(vt*vi+1e-9);
+  if(st<28||si<22||ncc<0.6)return null;
+  return{x:best.x,y:best.y,w:best.tw,h:best.th,score:best.s,color:cs,ncc};
+}
+
+function clPaintLogo(px,W,H,t,h,bgc){
+  const pad=3,m=t.mask;
+  for(let y=Math.max(0,h.y-pad);y<Math.min(H,h.y+h.h+pad);y++)for(let x=Math.max(0,h.x-pad);x<Math.min(W,h.x+h.w+pad);x++){
+    const cx=Math.floor((x-h.x)/h.w*32),cy=Math.floor((y-h.y)/h.h*32);let on=false;
+    for(let dy=-1;dy<=1&&!on;dy++)for(let dx=-1;dx<=1;dx++){const a=cx+dx,b=cy+dy;if(a>=0&&a<32&&b>=0&&b<32&&m[b*32+a]){on=true;break;}}
+    if(on){const q=(y*W+x)*4;px[q]=bgc[0];px[q+1]=bgc[1];px[q+2]=bgc[2];px[q+3]=255;}}
+}
+const CL_LOGO_SCORE=0.125;
+
+const CL_LABELS=[["other","Other label"],["inst","Free installation"],["renew","Renewed"],["refurb","Refurbished"],["gift","Free gift"],["save","Savings offers"]];
+const CL_IDS={inst:"cRmInst",renew:"cRmRenew",refurb:"cRmRefurb",gift:"cRmGift",save:"cRmSave"};
+const CL_OFF="raya.cleanLogoOff";
+function clOffGet(){try{return JSON.parse(localStorage.getItem(CL_OFF)||"[]");}catch(e){return[];}}
+function clOffSet(a){try{localStorage.setItem(CL_OFF,JSON.stringify(a));}catch(e){}}
+function renderCleanLogos(){
+  const box=$("#cRmLogos");if(!box)return;const off=clOffGet();
+  box.innerHTML=LOGOS.map(l=>`<label class="lgopt rmopt${off.includes(l.id)?"":" on"}"><input type="checkbox" data-rmlg="${esc(l.id)}"${off.includes(l.id)?"":" checked"}><img src="${l.src}" alt=""><span>${esc(l.name)}</span></label>`).join("");
+}
+function clSyncOn(){for(const lb of document.querySelectorAll("#cleanSet .rmopt")){const c=lb.querySelector("input");lb.classList.toggle("on",!!(c&&c.checked));}}
+{const _rl=renderLogoList;renderLogoList=function(){_rl.apply(this,arguments);renderCleanLogos();};}
+renderCleanLogos();
+$("#cRmLogos").addEventListener("change",e=>{const c=e.target.closest("[data-rmlg]");if(!c)return;
+  let off=clOffGet().filter(x=>x!==c.dataset.rmlg);if(!c.checked)off.push(c.dataset.rmlg);clOffSet(off);clSyncOn();});
+$("#cleanSet").addEventListener("change",clSyncOn);
+$("#cRmAll").onclick=()=>{for(const id of Object.values(CL_IDS))$("#"+id).checked=true;clOffSet([]);renderCleanLogos();clSyncOn();saveSettings();};
+$("#cRmNone").onclick=()=>{for(const id of Object.values(CL_IDS))$("#"+id).checked=false;clOffSet(LOGOS.map(l=>l.id));renderCleanLogos();clSyncOn();saveSettings();};
+/* decoded label pictures + logo signatures (cached) */
+let CL_TPLS=null;
+function clTpls(){if(CL_TPLS)return CL_TPLS;CL_TPLS={};for(const k in CL_TPL){const b=atob(CL_TPL[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);CL_TPLS[k]=a;}return CL_TPLS;}
+const CL_SIG={};
+async function clLogoSigs(){
+  const off=clOffGet(),out=[];
+  for(const l of LOGOS){
+    if(off.includes(l.id))continue;
+    const key=l.id+":"+l.src.length;
+    if(!(key in CL_SIG)){
+      try{
+        const img=await loadImg(l.src),iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k=192/Math.max(iw,ih),w=Math.max(8,Math.round(iw*k)),h=Math.max(8,Math.round(ih*k));
+        const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});
+        x.drawImage(img,0,0,w,h);
+        const tpl=clLogoTpl(x.getImageData(0,0,w,h).data,w,h);
+        CL_SIG[key]=tpl?{tpl,img}:null;
+      }catch(e){CL_SIG[key]=null;}
+    }
+    if(CL_SIG[key])out.push({id:l.id,name:l.name,tpl:CL_SIG[key].tpl,img:CL_SIG[key].img});
+  }
+  return out;
+}
+/* fills the erased area from its surroundings (row-wise or column-wise, whichever gap is shorter) */
+function clInpaint(px,on,w,h){
+  const N=w*h,R=new Uint8ClampedArray(N*3),K=new Uint8ClampedArray(N*3),rl=new Uint16Array(N).fill(65000),cl=new Uint16Array(N).fill(65000);
+  const col=(x,y)=>{const o=(y*w+x)*4;return[px[o],px[o+1],px[o+2]];};
+  const lerp=(A,B,t)=>A&&B?[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t]:(A||B||[255,255,255]);
+  for(let y=0;y<h;y++){let x=0;while(x<w){
+    if(!on[y*w+x]){x++;continue;}
+    let e=x;while(e<w&&on[y*w+e])e++;
+    const A=x>0?col(x-1,y):null,B=e<w?col(e,y):null,len=e-x;
+    for(let k=x;k<e;k++){const c=lerp(A,B,(k-x+1)/(len+1)),i=y*w+k;R[i*3]=c[0];R[i*3+1]=c[1];R[i*3+2]=c[2];if(A&&B)rl[i]=len;}
+    x=e;}}
+  for(let x=0;x<w;x++){let y=0;while(y<h){
+    if(!on[y*w+x]){y++;continue;}
+    let e=y;while(e<h&&on[e*w+x])e++;
+    const A=y>0?col(x,y-1):null,B=e<h?col(x,e):null,len=e-y;
+    for(let k=y;k<e;k++){const c=lerp(A,B,(k-y+1)/(len+1)),i=k*w+x;K[i*3]=c[0];K[i*3+1]=c[1];K[i*3+2]=c[2];if(A&&B)cl[i]=len;}
+    y=e;}}
+  for(let i=0;i<N;i++)if(on[i]){const S=rl[i]<=cl[i]?R:K,o=i*4;px[o]=S[i*3];px[o+1]=S[i*3+1];px[o+2]=S[i*3+2];px[o+3]=255;}
+}
+function clEraseLogo(fx,W,H,lg,hit,kx,ky){
+  const vb=lg.tpl.vb,iw=lg.img.naturalWidth||lg.img.width,ih=lg.img.naturalHeight||lg.img.height;
+  const hx=hit.x*kx,hy=hit.y*ky,hw=hit.w*kx,hh=hit.h*ky,sx=hw/(vb[2]*iw),sy=hh/(vb[3]*ih);
+  const d=Math.max(2,Math.round(Math.max(hw,hh)*0.025)),pad=d+Math.round(Math.max(hw,hh)*0.03)+2;
+  const X=Math.max(0,Math.floor(hx)-pad),Y=Math.max(0,Math.floor(hy)-pad),X2=Math.min(W,Math.ceil(hx+hw)+pad),Y2=Math.min(H,Math.ceil(hy+hh)+pad),w=X2-X,h=Y2-Y;
+  if(w<2||h<2)return;
+  const mc=document.createElement("canvas");mc.width=w;mc.height=h;const mx=mc.getContext("2d",{willReadFrequently:true});
+  const dx0=hx-vb[0]*iw*sx-X,dy0=hy-vb[1]*ih*sy-Y;
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)mx.drawImage(lg.img,dx0+a*d,dy0+b*d,iw*sx,ih*sy);
+  const m=mx.getImageData(0,0,w,h).data,im=fx.getImageData(X,Y,w,h),on=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++)on[i]=m[i*4+3]>30?1:0;
+  clInpaint(im.data,on,w,h);fx.putImageData(im,X,Y);
+}
+function cleanName(it){
+  let b=(it.rn!=null&&String(it.rn).trim()!=="")?String(it.rn).trim():baseOf(it.file.name);
+  b=b.replace(/\.(jpe?g|png|webp)$/i,"").replace(/[\\\/:*?"<>|]/g,"_").trim();
+  return b||baseOf(it.file.name);
+}
+async function processClean(it,logos){
+  it.status="working";it.up=null;render();
+  try{
+    let bmp;try{bmp=await createImageBitmap(it.file);}catch(_){throw bad("read");}
+    const W=bmp.width,H=bmp.height;it.w=W;it.h=H;
+    /* full-size copy on white (transparent areas become white) */
+    const fc=document.createElement("canvas");fc.width=W;fc.height=H;
+    const fx=fc.getContext("2d",{willReadFrequently:true});fx.fillStyle="#fff";fx.fillRect(0,0,W,H);fx.drawImage(bmp,0,0);bmp.close();
+    /* small copy used to find the objects */
+    const k=Math.min(1,CLEAN_WORK/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+    const wc=document.createElement("canvas");wc.width=w;wc.height=h;
+    const wx=wc.getContext("2d",{willReadFrequently:true});wx.imageSmoothingEnabled=true;wx.imageSmoothingQuality="high";wx.drawImage(fc,0,0,w,h);
+    const tol=Math.max(3,Math.min(60,parseInt($("#cTol").value)||10));
+    const types={};for(const k2 in CL_IDS)types[k2]=$("#"+CL_IDS[k2]).checked;
+    const issues=[];let sx=0,sy=0,cw=W,ch=H,names=[],bgc=[255,255,255];
+    const data=wx.getImageData(0,0,w,h).data;
+    { let seen=0;for(let i=3;i<data.length;i+=4*97)if(data[i]>0){seen=1;break;}
+      if(!seen)throw new Error("The browser returned an empty picture (canvas reading is blocked, e.g. by a privacy extension)"); }
+    const opts={tol,types,tpls:clTpls(),logos:logos.map(l=>({id:l.id,tpl:l.tpl})),anyLabel:$("#cAny").checked};
+    let r;
+    try{r=cleanAnalyze(data,w,h,opts);}
+    catch(e1){opts.logos=[];r=cleanAnalyze(data,w,h,opts);issues.push("Logo search failed and was skipped: "+(e1&&e1.message||e1));}
+    const kx=W/w,ky=H/h;
+    bgc=r.bg;
+    /* paint what is removed with the background colour */
+    fx.fillStyle="rgb("+bgc.join(",")+")";
+    for(const q of r.rects)fx.fillRect(Math.floor(q.x0*kx),Math.floor(q.y0*ky),Math.ceil((q.x1-q.x0+1)*kx)+1,Math.ceil((q.y1-q.y0+1)*ky)+1);
+    for(const hit of r.hits){const lg=logos.find(l=>l.id===hit.id);if(lg)clEraseLogo(fx,W,H,lg,hit,kx,ky);}
+    if(false){
+      const mc=document.createElement("canvas");mc.width=w;mc.height=h;
+      const mx=mc.getContext("2d"),md=mx.createImageData(w,h),d=md.data;
+      for(let i=0;i<w*h;i++)if(r.rm[i]){const o=i*4;d[o]=bgc[0];d[o+1]=bgc[1];d[o+2]=bgc[2];d[o+3]=255;}
+      mx.putImageData(md,0,0);fx.imageSmoothingEnabled=false;fx.drawImage(mc,0,0,w,h,0,0,W,H);fx.imageSmoothingEnabled=true;
+    }
+    for(const id of r.gone.labels){const f=CL_LABELS.find(x=>x[0]===id);names.push(f?f[1]:id);}
+    for(const id of r.gone.logos){const f=LOGOS.find(x=>x.id===id);names.push(f?f.name:"Logo");}
+    if(r.box){
+      sx=Math.max(0,Math.floor(r.box.x0*kx)-1);sy=Math.max(0,Math.floor(r.box.y0*ky)-1);
+      const ex=Math.min(W,Math.ceil((r.box.x1+1)*kx)+1),ey=Math.min(H,Math.ceil((r.box.y1+1)*ky)+1);
+      cw=Math.max(1,ex-sx);ch=Math.max(1,ey-sy);
+    }else issues.push("No product found after removing, the whole image was fitted");
+    if(r.gone.unknown&&!$("#cAny").checked&&r.gone.labels.length<r.gone.unknown)issues.push("A label-like box was found that is not one of the listed labels, it was left in place (tick “other label boxes” to remove it)");
+    let src=document.createElement("canvas");src.width=cw;src.height=ch;
+    src.getContext("2d").drawImage(fc,sx,sy,cw,ch,0,0,cw,ch);
+    /* light grey / off-white background -> pure white */
+    const mn=Math.min(bgc[0],bgc[1],bgc[2]);let whitened=false,srcImg=src;
+    if((mn<252&&mn>=170)||whitenOn()){
+      try{const cb=await createImageBitmap(src),wr=await whitenBg(cb);cb.close();if(wr){srcImg=wr.bmp;whitened=true;}}catch(_){}
+    }
+    /* place the product: contain-fit, so a wide product touches left+right and a tall one touches top+bottom */
+    const T=Math.max(100,Math.min(4000,parseInt($("#cSize").value)||800)),m=Math.max(0,Math.min(20,+$("#cMargin").value||0))/100;
+    const av=T*(1-2*m),sc=Math.min(av/cw,av/ch),dw=Math.max(1,Math.round(cw*sc)),dh=Math.max(1,Math.round(ch*sc));
+    const c=document.createElement("canvas");c.width=c.height=T;
+    const ctx=c.getContext("2d");ctx.fillStyle=(mn<170&&!whitened)?"rgb("+bgc.join(",")+")":"#fff";ctx.fillRect(0,0,T,T);
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+    ctx.drawImage(scaled(srcImg,0,0,cw,ch,dw,dh),Math.round((T-dw)/2),Math.round((T-dh)/2),dw,dh);
+    if(srcImg!==src){try{srcImg.close();}catch(_){}}
+    const ratio=cw/ch,shape=ratio>1.15?"wide":ratio<1/1.15?"tall":"square";
+    if(sc>UPWARN)issues.push("Low resolution: product enlarged ×"+sc.toFixed(1)+" to fill the frame");
+    { const lqi=lqInfo(it.q); if(lqi.length) issues.push("Low quality: "+lqi.join(", ")); }
+    const inExt=extOf(it.file.name),want=wantMime(it.file);
+    const blob=await new Promise(res=>c.toBlob(res,want,(+S.q.value)/100));if(!blob)throw bad("enc");
+    const outExt=EXT[blob.type]||"png",finalExt=(MIME[inExt]===blob.type)?inExt:outExt;
+    if(it.outUrl)URL.revokeObjectURL(it.outUrl);
+    it.out={blob,w:T,h:T,padded:false,cropped:true,clean:true,whitened,removed:names.length,removedNames:names,shape,ok:issues.length===0,issues,ext:finalExt,name:cleanName(it)+S.suffix.value+"."+finalExt};
+    it.outUrl=URL.createObjectURL(blob);it.status="done";it.err=null;it.saved=false;it.sel=!!it.sel;
+  }catch(e){it.status="error";it.err=errMsg(e);}
+  render();
+}
+async function goClean(){
+  if(busy||!items.length)return;busy=true;updateButtons();
+  const bar=$("#bar"),fill=bar.firstElementChild;bar.style.display="block";fill.style.width="0";let n=0;
+  let logos=[];try{logos=await clLogoSigs();}catch(e){logos=[];}
+  const todo=items.slice();
+  for(const it of todo){await processClean(it,logos);fill.style.width=(++n/todo.length*100)+"%";await new Promise(r=>setTimeout(r));}
+  setTimeout(()=>bar.style.display="none",600);
+  busy=false;updateButtons();finishToast();
+}
+/* rename / SKU box in the results table (the CSV uses this name) */
+function renameCell(it){const base=baseOf(it.file.name);
+  return '<input class="rn" data-rn="'+it.id+'" dir="ltr" value="'+esc(it.rn!=null?it.rn:base)+'" placeholder="'+esc(base)+'" title="Rename / SKU (used for the file name and the CSV)" aria-label="Rename / SKU">';}
+document.addEventListener("input",e=>{
+  const t=e.target;if(!t||!t.matches||!t.matches("input[data-rn]"))return;
+  const it=items.find(i=>String(i.id)===t.dataset.rn);if(!it)return;
+  it.rn=t.value;
+  if(it.out){it.out.name=cleanName(it)+S.suffix.value+"."+it.out.ext;const a=document.querySelector('a.dl[data-dl="'+it.id+'"]');if(a)a.download=it.out.name;}
+});
+{const _slc=syncLabels;syncLabels=function(){_slc();
+  const a=$("#vCMargin");if(a)a.textContent=(+$("#cMargin").value).toFixed(1)+"%";
+  const b=$("#vCTol");if(b)b.textContent=$("#cTol").value;clSyncOn();};
+  for(const id of ["cMargin","cTol"])$("#"+id).addEventListener("input",syncLabels);
+  syncLabels();}
 
 /* ---------- CSV of renamed file + link (all modes) ---------- */
 $("#csvall").onclick=()=>{
@@ -1720,8 +2156,9 @@ function setMode(m){
   if(!HERO0.h){HERO0.h=$("#heroH").textContent;HERO0.p=$("#heroP").textContent;HERO0.s=[$("#st1").textContent,$("#st2").textContent,$("#st3").textContent];HERO0.d=[$("#drop strong").textContent,$("#drop small").textContent];HERO0.t=$("#setSum").textContent;}
   const hv=HERO[m]||[HERO0.h,HERO0.p,HERO0.s];
   $("#heroH").textContent=hv[0];$("#heroP").textContent=hv[1];["st1","st2","st3"].forEach((id,i)=>$("#"+id).textContent=hv[2][i]);
-  $("#setSum").textContent=m==="logo"?HERO0.t:"Template settings";
+  $("#setSum").textContent=m==="logo"?HERO0.t:m==="clean"?"Clean & fit settings":"Template settings";
   if(m==="logo"){$("#drop strong").textContent=HERO0.d[0];$("#drop small").textContent=HERO0.d[1];}
+  else if(m==="clean"){$("#drop strong").textContent="Drop product images here or click to browse";$("#drop small").textContent="JPG, PNG or WebP · logos and labels are removed and the product fills the frame";}
   else{
     $("#drop strong").textContent="Drag your product images here or click to choose";
     $("#drop small").textContent="JPG, PNG or WebP · add once, then assign each image to a slot";
@@ -1729,7 +2166,7 @@ function setMode(m){
     const st=store[m];if(!st.jobs.length)newJob(m);
     tplMsg("");renderBuilder();
   }
-  document.querySelectorAll(".dd").forEach(d=>d.classList.toggle("cur",d.dataset.dd===(m==="logo"?"logos":"tpl")));
+  document.querySelectorAll(".dd").forEach(d=>d.classList.toggle("cur",d.dataset.dd===(m==="logo"?"logos":m==="clean"?"clean":"tpl")));
   document.querySelectorAll(".ddm a[data-go]").forEach(a=>a.classList.toggle("on",a.dataset.go===m||(m==="logo"&&a.dataset.go.startsWith("logo:")&&a.dataset.go==="logo:"+(window.__lastLogoNav||"tool"))));
   try{history.replaceState(null,"",m==="logo"?location.pathname+location.search:"#"+m);}catch(e){}
   render();
@@ -1760,6 +2197,7 @@ document.querySelectorAll(".ddm a[data-go]").forEach(a=>a.addEventListener("clic
     el.scrollIntoView({behavior:"smooth",block:"start"});
   }else{setMode(v);document.getElementById("tool").scrollIntoView({behavior:"smooth",block:"start"});}
 }));
+{const cb=$("#cleanNav");if(cb)cb.addEventListener("click",()=>{closeDD();setMode("clean");document.getElementById("tool").scrollIntoView({behavior:"smooth",block:"start"});});}
 /* logo-only settings are hidden while a template is active */
 for(const id of ["size","right","bottom","smart","minsize","autopad","square","maxsize","shadow","logocrop","logoFile"]){const l=$("#"+id).closest("label");if(l)l.classList.add("only-logo");}
 {const lg=$("#logoList").parentElement;if(lg)lg.classList.add("only-logo");}
@@ -1784,7 +2222,7 @@ document.addEventListener("keydown",e=>{
 });
 
 const SETK="rayaStamperSettings";
-const SETIDS=["size","right","bottom","q","outFmt","suffix","smart","minsize","autopad","tojpg","square","maxsize","shadow","logocrop","csvExt","tSize","tScale","tDx","tDy","tPad","tCrop","whiten","bgTol","lqOn","lqMin"];
+const SETIDS=["size","right","bottom","q","outFmt","suffix","smart","minsize","autopad","tojpg","square","maxsize","shadow","logocrop","csvExt","tSize","tScale","tDx","tDy","tPad","tCrop","whiten","bgTol","lqOn","lqMin","cSize","cMargin","cTol","cRmInst","cRmRenew","cRmRefurb","cRmGift","cRmSave","cAny"];
 const SET_DEFAULTS={};
 for(const id of SETIDS){const el=$("#"+id);SET_DEFAULTS[id]=el.type==="checkbox"?el.checked:el.value;}
 const TPL_DEF={bundles:{n:2,layout:"auto",lang:"ar",frame:"both"},gifts:{p:1,g:1,lang:"both"}};
@@ -2036,7 +2474,7 @@ loadSettings();
     const blobs=new Map(),reg=b=>{const k=keyOf(b);blobs.set(k,b);return k;};
     const packOut=o=>{if(!o)return null;const c=Object.assign({},o);c.blob=reg(o.blob);c.issues=(o.issues||[]).slice();return c;};
     const packItem=(it,tpl,st)=>{
-      const m={id:it.id,status:it.status==="working"?"waiting":it.status,err:it.err||null,sel:!!it.sel,saved:!!it.saved,w:it.w||0,h:it.h||0,more:it.more||0,q:it.q||null,
+      const m={id:it.id,status:it.status==="working"?"waiting":it.status,err:it.err||null,sel:!!it.sel,saved:!!it.saved,w:it.w||0,h:it.h||0,more:it.more||0,rn:it.rn||"",q:it.q||null,
         up:(it.up&&it.up.s==="done")?JSON.parse(JSON.stringify(it.up)):null,out:packOut(it.out)};
       if(m.status==="done"&&!m.out)m.status="waiting";
       if(!tpl)m.file=reg(it.file);
@@ -2047,8 +2485,8 @@ loadSettings();
       }
       return m;
     };
-    const meta={v:1,t:Date.now(),logo:store.logo.items.map(it=>packItem(it,false)),tpl:{}};
-    let total=meta.logo.length;
+    const meta={v:1,t:Date.now(),logo:store.logo.items.map(it=>packItem(it,false)),clean:store.clean.items.map(it=>packItem(it,false)),tpl:{}};
+    let total=meta.logo.length+meta.clean.length;
     for(const m of["bundles","gifts","refurb","renewed"]){
       const st=store[m];
       meta.tpl[m]={pool:st.pool.map(p=>({id:p.id,file:reg(p.file),w:p.w,h:p.h,q:p.q||null})),
@@ -2103,7 +2541,7 @@ loadSettings();
       let maxId=0,maxJob=0,maxPool=0,nImg=0,nRes=0;
       const mkOut=o=>{if(!o)return null;const b=blob(o.blob);if(!b)return null;const c=Object.assign({},o);c.blob=b;c.issues=o.issues||[];return c;};
       const finish=(it,m)=>{
-        it.err=m.err;it.sel=m.sel;it.saved=m.saved;it.up=m.up;it.q=m.q;it.w=m.w;it.h=m.h;if(m.more)it.more=m.more;
+        it.err=m.err;it.sel=m.sel;it.saved=m.saved;it.up=m.up;it.q=m.q;it.w=m.w;it.h=m.h;if(m.more)it.more=m.more;if(m.rn)it.rn=m.rn;
         const o=mkOut(m.out);
         if(m.status==="done"&&o){it.out=o;it.outUrl=URL.createObjectURL(o.blob);it.status="done";nRes++;}
         else{it.status=m.status==="error"?"error":"waiting";it.out=null;}
@@ -2116,6 +2554,19 @@ loadSettings();
           L.push(finish({id:m.id,file:f,status:"waiting",origUrl:URL.createObjectURL(f),w:0,h:0},m));nImg++;
         }
         for(const it of L){
+          if(!it.w&&it.status!=="error"){
+            try{const b=await createImageBitmap(it.file);it.w=b.width;it.h=b.height;if(!it.q)it.q=measureQuality(b,it.file);b.close();}
+            catch(e){it.status="error";it.err=ERR.read;}
+          }
+        }
+      }
+      const CL=store.clean.items;
+      if(!CL.length){
+        for(const m of meta.clean||[]){
+          const f=blob(m.file);if(!f)continue;
+          CL.push(finish({id:m.id,file:f,status:"waiting",origUrl:URL.createObjectURL(f),w:0,h:0},m));nImg++;
+        }
+        for(const it of CL){
           if(!it.w&&it.status!=="error"){
             try{const b=await createImageBitmap(it.file);it.w=b.width;it.h=b.height;if(!it.q)it.q=measureQuality(b,it.file);b.close();}
             catch(e){it.status="error";it.err=ERR.read;}
@@ -2167,7 +2618,7 @@ loadSettings();
         st.pool.length=0;st.jobs.length=0;
       }
     }
-    if(mode!=="logo")newJob(mode);
+    if(mode!=="logo"&&mode!=="clean")newJob(mode);
     tplMsg("");render();if(mode!=="logo")renderBuilder();
     clearTimeout(tmr);tmr=0;queue();
   }
